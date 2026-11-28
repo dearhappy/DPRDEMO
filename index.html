@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Field Incharge</title>
+
+  <!-- Reliable CDN Libraries for PDF, JPG & Excel Exports -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <style>
+    :root {
+      --navy: #0f172a;
+      --navy-light: #1e293b;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --green: #059669;
+      --red: #dc2626;
+      --blue: #2563eb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 82px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Top App Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: var(--accent); color: var(--navy);
+      font-weight: 900; font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.3px; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: #cbd5e1; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      background: rgba(255,255,255,0.12); border: none; color: #fff;
+      padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Main Container */
+    .container { max-width: 780px; margin: 0 auto; padding: 14px; }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-title {
+      font-size: 15px; font-weight: 800; color: var(--navy);
+      margin: 0 0 12px 0; display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* Forms */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: block; font-size: 11.5px; font-weight: 700;
+      color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .field input, .field select {
+      width: 100%; padding: 10px 11px; border: 1.5px solid var(--border);
+      border-radius: 9px; font-size: 14px; background: #fff; color: var(--text);
+      outline: none; transition: border-color 0.15s;
+    }
+    .field input:focus, .field select:focus { border-color: var(--blue); }
+
+    /* Buttons */
+    .btn {
+      width: 100%; padding: 12px 14px; border: none; border-radius: 10px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-accent { background: var(--accent); color: var(--navy); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
+    .btn-sm { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 7px; }
+
+    /* KPI Boxes */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 600px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+      border-left: 4px solid var(--navy);
+    }
+    .kpi.green { border-left-color: var(--green); }
+    .kpi.amber { border-left-color: var(--accent); }
+    .kpi.blue { border-left-color: var(--blue); }
+    .kpi-val { font-size: 22px; font-weight: 800; color: var(--navy); }
+    .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+
+    /* Worker Picker */
+    .worker-list {
+      max-height: 280px; overflow-y: auto; border: 1px solid var(--border);
+      border-radius: 10px; background: #f8fafc;
+    }
+    .worker-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .worker-row:last-child { border-bottom: none; }
+    .worker-row.selected { background: #dbeafe; }
+    .worker-row.disabled { opacity: 0.55; background: #f1f5f9; cursor: not-allowed; }
+    .w-name { font-size: 13.5px; font-weight: 700; }
+    .w-meta { font-size: 11px; color: var(--muted); }
+    .pill {
+      display: inline-block; padding: 3px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+    }
+    .pill-green { background: #d1fae5; color: #065f46; }
+    .pill-red { background: #fee2e2; color: #991b1b; }
+    .pill-amber { background: #fef3c7; color: #92400e; }
+    .pill-blue { background: #dbeafe; color: #1e40af; }
+
+    /* Lists & Tables */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 7px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 800; text-transform: uppercase; font-size: 10.5px; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      background: #fff; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 6px 4px 10px;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    }
+    .nav-btn {
+      flex: 1; border: none; background: none; color: var(--muted);
+      font-size: 11px; font-weight: 700; padding: 6px 2px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .nav-btn.active { color: var(--navy); }
+    .nav-dot {
+      width: 28px; height: 4px; border-radius: 4px; background: transparent; margin-bottom: 2px;
+    }
+    .nav-btn.active .nav-dot { background: var(--accent); }
+
+    /* Sub-tabs */
+    .subtabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
+    .subtab {
+      padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .subtab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    /* Live Calculation Banner */
+    .calc-bar {
+      background: #0f172a; color: #fff; border-radius: 10px; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 8px 0 12px; font-size: 13px;
+    }
+    .calc-bar strong { color: var(--accent); font-size: 16px; }
+
+    /* Warning Banner */
+    .warn-banner {
+      background: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+      padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    /* Login & Lock Screens */
+    .center-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px;
+      background: linear-gradient(155deg, #0f172a 0%, #1e293b 100%);
+    }
+    .auth-card {
+      width: 100%; max-width: 400px; background: #fff; border-radius: 18px;
+      padding: 24px 20px; box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+    }
+
+    /* Certification Preview Box */
+    .cert-sheet {
+      background: #fff; border: 2px solid #0f172a; padding: 14px; border-radius: 6px;
+      min-width: 780px; color: #000;
+    }
+    .cert-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 10px;
+    }
+    .cert-sigs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+      margin-top: 28px; text-align: center; font-size: 11px; font-weight: 700;
+    }
+    .sig-line { border-top: 1px solid #334155; padding-top: 5px; margin-top: 26px; }
+
+    /* Loader & Toast */
+    .loader-overlay {
+      position: fixed; inset: 0; z-index: 100; background: rgba(15,23,42,0.55);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff;
+    }
+    .spinner {
+      width: 38px; height: 38px; border: 4px solid rgba(255,255,255,0.25);
+      border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 110; padding: 10px 16px; border-radius: 10px; color: #fff;
+      font-size: 13px; font-weight: 700; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      max-width: 92%; text-align: center;
+    }
+    .toast.ok { background: var(--green); }
+    .toast.err { background: var(--red); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 90; background: rgba(15,23,42,0.65);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      width: 100%; max-width: 420px; background: #fff; border-radius: 14px; padding: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOADER -->
+  <div id="loader" class="loader-overlay hidden">
+    <div class="spinner"></div>
+    <div id="loaderText" style="margin-top:10px;font-size:13px;font-weight:700;">Please wait...</div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- API SETUP MODAL -->
+  <div id="apiModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <h3 style="margin:0 0 8px;">Connect Backend Server</h3>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 12px;">
+        Paste your deployed Google Apps Script Web App URL for this site.
+      </p>
+      <div class="field">
+        <label>Apps Script Web App URL</label>
+        <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-outline" onclick="closeApiModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveApiUrl()">Save & Reload</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LOGIN SCREEN ================= -->
+  <div id="loginScreen" class="center-wrap">
+    <div class="auth-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+        <div class="brand">
+          <div class="brand-badge">FI</div>
+          <div>
+            <div style="font-size:19px;font-weight:900;color:var(--navy);">Field Incharge</div>
+            <div id="loginCompanyName" style="font-size:12px;color:var(--muted);">Site Manpower & DPR System</div>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="openApiModal()" title="Server URL">⚙</button>
+      </div>
+
+      <div id="apiMissingBanner" class="warn-banner hidden">
+        Backend URL not configured yet. Tap ⚙ above to paste your Google Apps Script Web App URL.
+      </div>
+
+      <div class="field">
+        <label>Username</label>
+        <input id="loginUser" list="userOptions" placeholder="Select or type username" autocomplete="username" />
+        <datalist id="userOptions"></datalist>
+      </div>
+
+      <div class="field">
+        <label>Passcode (PIN)</label>
+        <input id="loginPass" type="password" inputmode="numeric" placeholder="Enter 4–6 digit PIN" autocomplete="current-password" />
+      </div>
+
+      <button class="btn btn-primary" onclick="doLogin()">Sign In</button>
+
+      <div style="margin-top:16px;text-align:center;font-size:11.5px;color:var(--muted);">
+        Powered by <strong>Field Incharge</strong> &bull; <span id="loginSiteLabel">Enterprise Edition</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SUBSCRIPTION LOCK SCREEN ================= -->
+  <div id="lockScreen" class="center-wrap hidden">
+    <div class="auth-card" style="text-align:center;">
+      <div style="font-size:40px;margin-bottom:8px;">🔒</div>
+      <h2 style="margin:0 0 8px;color:var(--red);">Subscription Expired</h2>
+      <p id="lockMessage" style="font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:16px;">
+        Your monthly Field Incharge plan has expired. Please renew to restore supervisor access.
+      </p>
+      <a id="lockCallBtn" href="tel:+918007389008" class="btn btn-accent" style="text-decoration:none;margin-bottom:10px;">
+        Contact Field Incharge
+      </a>
+      <button class="btn btn-outline" onclick="doLogout()">Back to Login</button>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APP SHELL ================= -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">FI</div>
+        <div>
+          <div class="brand-title">Field Incharge</div>
+          <div id="topSub" class="brand-sub">Loading...</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" onclick="refreshCurrentView()">↻ Sync</button>
+        <button class="icon-btn" onclick="doLogout()">Exit</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="graceBanner" class="warn-banner hidden"></div>
+
+      <!-- ===== SUPERVISOR TAB 1: CHECK-IN ===== -->
+      <section id="view-checkin" class="view hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>Daily Worker Check-In</span>
+            <input type="date" id="ciDate" style="padding:5px 8px;border:1px solid var(--border);border-radius:7px;font-size:12px;" onchange="loadSupervisorData()" />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Area *</label>
+              <select id="ciArea"></select>
+            </div>
+            <div class="field">
+              <label>Department *</label>
+              <select id="ciDept"></select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Search Workers (Name / EmpCode / Oracle ID)</label>
+            <input type="text" id="workerSearch" placeholder="Type to search..." oninput="renderWorkerPicker()" />
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;">
+            <span id="selectedWorkerCount" style="font-weight:700;color:var(--blue);">0 selected</span>
+            <button class="btn btn-outline btn-sm" onclick="clearSelectedWorkers()">Clear</button>
+          </div>
+
+          <div id="workerPickerList" class="worker-list"></div>
+
+          <div style="margin-top:12px;">
+            <button class="btn btn-green" onclick="submitCheckIn()">Confirm Worker Check-In</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Checked-In Team (<span id="myCiCount">0</span>)</span>
+            <span id="myCiBreakdown" class="pill pill-blue">0S / 0H</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Name / ID</th><th>Role</th><th>Area</th><th>Action</th></tr>
+              </thead>
+              <tbody id="myCheckInTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SUPERVISOR TAB 2: CHECK-OUT (DPR) ===== -->
+      <section id="view-checkout" class="view hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>Job Completion (DPR Entry)</span>
+            <span id="coDateBadge" class="pill pill-amber"></span>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Area *</label>
+              <select id="coArea"></select>
+            </div>
+            <div class="field">
+              <label>Department *</label>
+              <select id="coDept"></select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Job Type *</label>
+              <select id="coJobType" onchange="toggleDimensionFields()">
+                <option value="Erection">Erection</option>
+                <option value="Dismantling">Dismantling</option>
+                <option value="Modification">Modification</option>
+                <option value="Material Shifting">Material Shifting</option>
+                <option value="Housekeeping">Housekeeping</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Tag No.</label>
+              <input type="text" id="coTag" placeholder="e.g. T-104 (optional)" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Exact Work Location *</label>
+            <input type="text" id="coLocation" placeholder="e.g. Pipe Rack B1.4 Column 12" />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Scaffolding Type *</label>
+              <select id="coScaffType">
+                <option value="Normal">Normal</option>
+                <option value="Suspended">Suspended / Hanging</option>
+                <option value="Cantilever">Cantilever</option>
+                <option value="Mobile Tower">Mobile Tower</option>
+                <option value="Birdcage">Birdcage</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Elevation *</label>
+              <select id="coElevation">
+                <option value="0-10m">0–10m</option>
+                <option value="10-20m">10–20m</option>
+                <option value="20-30m">20–30m</option>
+                <option value="30-40m">30–40m</option>
+                <option value="Above 40m">Above 40m</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Client Engineer Name *</label>
+              <input type="text" id="coEngName" placeholder="Full name of engineer" />
+            </div>
+            <div class="field">
+              <label>Shift *</label>
+              <select id="coShift" onchange="updateLiveCalc()">
+                <option value="Day">Day Shift</option>
+                <option value="Night">Night Shift</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Start Time *</label>
+              <input type="time" id="coStart" value="08:00" onchange="updateLiveCalc()" />
+            </div>
+            <div class="field">
+              <label>End Time *</label>
+              <input type="time" id="coEnd" value="17:00" onchange="updateLiveCalc()" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Scaffolders *</label>
+              <input type="number" id="coScaffCount" min="0" value="0" />
+            </div>
+            <div class="field">
+              <label>Helpers *</label>
+              <input type="number" id="coHelpCount" min="0" value="0" />
+            </div>
+          </div>
+
+          <div id="dimSection">
+            <div class="grid-4">
+              <div class="field">
+                <label>L (m) *</label>
+                <input type="number" step="0.01" min="0" id="coL" placeholder="0" oninput="updateLiveCalc()" />
+              </div>
+              <div class="field">
+                <label>W (m) *</label>
+                <input type="number" step="0.01" min="0" id="coW" placeholder="0" oninput="updateLiveCalc()" />
+              </div>
+              <div class="field">
+                <label>H (m) *</label>
+                <input type="number" step="0.01" min="0" id="coH" placeholder="0" oninput="updateLiveCalc()" />
+              </div>
+              <div class="field">
+                <label>Nos *</label>
+                <input type="number" step="1" min="1" id="coNos" value="1" oninput="updateLiveCalc()" />
+              </div>
+            </div>
+          </div>
+
+          <div class="calc-bar">
+            <span>Duration: <strong id="liveHrs">9.00 hrs</strong></span>
+            <span>Volume: <strong id="liveVol">0.00 m³</strong></span>
+          </div>
+
+          <button class="btn btn-primary" onclick="submitCheckOut()">Save DPR Entry</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Today's DPR Entries (<span id="myCoCount">0</span>)</span>
+            <span id="myCoVol" class="pill pill-green">0 m³</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>SL</th><th>Area / Location</th><th>Job</th><th>Vol</th><th>Action</th></tr>
+              </thead>
+              <tbody id="myCheckOutTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SUPERVISOR TAB 3: DAILY CERTIFICATION ===== -->
+      <section id="view-report" class="view hidden">
+        <div class="card">
+          <div class="card-title"><span>Daily Certification Export</span></div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <button class="btn btn-primary" onclick="downloadCertPDF()">📄 Download PDF</button>
+            <button class="btn btn-accent" onclick="downloadCertJPG()">🖼 Download JPG</button>
+          </div>
+          <button class="btn btn-green" onclick="shareWhatsApp()">💬 Share Summary on WhatsApp</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>A4 Landscape Preview</span></div>
+          <div class="table-wrap">
+            <div id="certPrintArea" class="cert-sheet">
+              <div class="cert-header">
+                <div>
+                  <div id="certCompany" style="font-size:17px;font-weight:900;color:#0f172a;">COMPANY NAME</div>
+                  <div id="certSite" style="font-size:11px;color:#475569;">Site Name | Client</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:16px;font-weight:900;letter-spacing:1px;">DAILY CERTIFICATION</div>
+                  <div id="certMeta" style="font-size:11px;color:#334155;">Date: - | Supervisor: -</div>
+                </div>
+              </div>
+
+              <table style="border:1px solid #94a3b8;">
+                <thead>
+                  <tr>
+                    <th>SL</th><th>Area</th><th>Dept</th><th>Job</th><th>Tag</th>
+                    <th>Work Location</th><th>Type/Elev</th><th>Time (Hrs)</th>
+                    <th>S/H</th><th>L×W×H×Nos</th><th>Vol (m³)</th><th>Eng. Name</th>
+                  </tr>
+                </thead>
+                <tbody id="certTableBody"></tbody>
+                <tfoot>
+                  <tr style="font-weight:800;background:#f1f5f9;">
+                    <td colspan="10" style="text-align:right;">TOTAL VOLUME (m³)</td>
+                    <td id="certTotalVol">0.00</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+
+              <div class="cert-sigs">
+                <div><div class="sig-line">Contractor Supervisor</div></div>
+                <div><div class="sig-line">Site Incharge</div></div>
+                <div><div class="sig-line">Client Engineer Sign &amp; Stamp</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ADMIN TAB 1: LIVE OVERVIEW ===== -->
+      <section id="view-admin-dash" class="view hidden">
+        <div class="card" style="padding:12px 16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <strong style="font-size:14px;">Live Site Overview</strong>
+            <input type="date" id="admDate" style="padding:6px 9px;border:1px solid var(--border);border-radius:8px;font-size:12.5px;" onchange="loadAdminDashboard()" />
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div id="kpiHead" class="kpi-val">0</div><div class="kpi-lbl">Total Headcount</div></div>
+          <div class="kpi green"><div id="kpiVol" class="kpi-val">0</div><div class="kpi-lbl">Total Volume (m³)</div></div>
+          <div class="kpi amber"><div id="kpiScaff" class="kpi-val">0</div><div class="kpi-lbl">Scaffolders / Helpers</div></div>
+          <div class="kpi blue"><div id="kpiJobs" class="kpi-val">0</div><div class="kpi-lbl">DPR Jobs Logged</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Area-Wise Manpower Deployment</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Area / Dept</th><th>Scaff</th><th>Help</th><th>Sup</th><th>Total</th><th>Supervisors</th></tr>
+              </thead>
+              <tbody id="admAreaTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Supervisor Attendance Status</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Supervisor</th><th>Status</th><th>Call</th></tr>
+              </thead>
+              <tbody id="admSupTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ADMIN TAB 2: BILLING & REPORTS ===== -->
+      <section id="view-admin-billing" class="view hidden">
+        <div class="card">
+          <div class="card-title"><span>Monthly Billing &amp; DPR Export</span></div>
+          <div class="grid-2">
+            <div class="field">
+              <label>From Date</label>
+              <input type="date" id="billFrom" />
+            </div>
+            <div class="field">
+              <label>To Date</label>
+              <input type="date" id="billTo" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Filter Area</label>
+              <select id="billArea"></select>
+            </div>
+            <div class="field">
+              <label>Filter Job Type</label>
+              <select id="billJob">
+                <option value="">All Job Types</option>
+                <option value="Erection">Erection</option>
+                <option value="Dismantling">Dismantling</option>
+                <option value="Modification">Modification</option>
+                <option value="Material Shifting">Material Shifting</option>
+                <option value="Housekeeping">Housekeeping</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="runBillingReport()">Generate Billing Summary</button>
+        </div>
+
+        <div id="billingResultCard" class="card hidden">
+          <div class="card-title">
+            <span>Billing Summary</span>
+            <span id="billTotalBadge" class="pill pill-green">0 m³</span>
+          </div>
+          <div id="billSummaryBoxes" style="font-size:13px;line-height:1.7;margin-bottom:12px;"></div>
+          <div class="grid-2">
+            <button class="btn btn-green" onclick="exportBillingExcel()">📊 Export Excel (.xlsx)</button>
+            <button class="btn btn-blue" onclick="exportBillingPDF()">📄 Export Billing PDF</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ADMIN TAB 3: MASTERS ===== -->
+      <section id="view-admin-masters" class="view hidden">
+        <div class="subtabs">
+          <button class="subtab active" onclick="switchMasterSub('workers', this)">Workers</button>
+          <button class="subtab" onclick="switchMasterSub('users', this)">Supervisors / Users</button>
+          <button class="subtab" onclick="switchMasterSub('areas', this)">Areas &amp; Depts</button>
+        </div>
+
+        <!-- Workers Sub-panel -->
+        <div id="sub-workers" class="master-sub">
+          <div class="card">
+            <div class="card-title"><span>Add / Update Worker</span></div>
+            <div class="grid-2">
+              <div class="field"><label>Emp Code *</label><input id="mEmpCode" placeholder="Unique EmpCode" /></div>
+              <div class="field"><label>Oracle / Gate ID</label><input id="mOracleId" placeholder="Optional" /></div>
+            </div>
+            <div class="field"><label>Worker Full Name *</label><input id="mWName" placeholder="Full Name" /></div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Designation</label>
+                <select id="mWDesig">
+                  <option value="SCAFFOLDER">SCAFFOLDER</option>
+                  <option value="HELPER">HELPER</option>
+                  <option value="SUPERVISOR">SUPERVISOR</option>
+                  <option value="SAFETY SUPERVISOR">SAFETY SUPERVISOR</option>
+                  <option value="SITE INCHARGE">SITE INCHARGE</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Status</label>
+                <select id="mWStatus">
+                  <option value="ACTIVE">ACTIVE</option>
+                  <option value="INACTIVE">INACTIVE</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="saveWorker()">Save Worker</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Worker Directory (<span id="mWCount">0</span>)</span>
+              <input id="mWSearch" placeholder="Search..." style="width:130px;padding:5px 8px;border:1px solid var(--border);border-radius:7px;font-size:12px;" oninput="renderAdminWorkers()" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>EmpCode / Name</th><th>Role</th><th>Status</th><th>Edit</th></tr></thead>
+                <tbody id="admWorkerTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Users Sub-panel -->
+        <div id="sub-users" class="master-sub hidden">
+          <div class="card">
+            <div class="card-title"><span>Add / Update Login Account</span></div>
+            <div class="grid-2">
+              <div class="field"><label>Username *</label><input id="mUName" placeholder="e.g. RAVI_SUP" /></div>
+              <div class="field"><label>4–6 Digit PIN *</label><input id="mUPass" inputmode="numeric" placeholder="Strong PIN" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Full Name *</label><input id="mUFull" placeholder="Display Name" /></div>
+              <div class="field"><label>Mobile No.</label><input id="mUPhone" inputmode="tel" placeholder="10-digit mobile" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Role</label>
+                <select id="mURole">
+                  <option value="SUPERVISOR">SUPERVISOR</option>
+                  <option value="ADMIN">ADMIN</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Status</label>
+                <select id="mUStatus">
+                  <option value="ACTIVE">ACTIVE</option>
+                  <option value="INACTIVE">INACTIVE</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="saveUser()">Save Account</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>All Accounts</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>User / Name</th><th>Role</th><th>PIN</th><th>Edit</th></tr></thead>
+                <tbody id="admUserTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Areas & Depts Sub-panel -->
+        <div id="sub-areas" class="master-sub hidden">
+          <div class="card">
+            <div class="card-title"><span>Manage Plant Areas</span></div>
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <input id="newAreaInput" style="flex:1;padding:9px;border:1px solid var(--border);border-radius:8px;" placeholder="Add new area name" />
+              <button class="btn btn-primary btn-sm" onclick="saveMasterItem('AREA','ADD')">Add</button>
+            </div>
+            <div id="admAreaTags" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Manage Departments</span></div>
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <input id="newDeptInput" style="flex:1;padding:9px;border:1px solid var(--border);border-radius:8px;" placeholder="Add new department" />
+              <button class="btn btn-primary btn-sm" onclick="saveMasterItem('DEPT','ADD')">Add</button>
+            </div>
+            <div id="admDeptTags" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ADMIN TAB 4: SITE CONFIG & LICENSE ===== -->
+      <section id="view-admin-config" class="view hidden">
+        <div class="card">
+          <div class="card-title"><span>Subscription &amp; Plan Status</span></div>
+          <div id="planStatusBox" style="font-size:13px;line-height:1.8;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Report Branding</span></div>
+          <div class="field"><label>Company Name</label><input id="cfgCompany" /></div>
+          <div class="field"><label>Site / Plant Name</label><input id="cfgSite" /></div>
+          <div class="field"><label>Principal Client Name</label><input id="cfgClient" /></div>
+          <button class="btn btn-primary" onclick="savePublicConfig()">Save Branding</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Database Maintenance</span></div>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">
+            Move completed previous-month Check-In and DPR logs into a separate backup Google Sheet to keep the app fast.
+          </p>
+          <button class="btn btn-outline" onclick="runArchive()">🗄 Archive Previous Month Data</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION (DYNAMICALLY BUILT BY ROLE) -->
+    <nav id="bottomNav" class="bottom-nav"></nav>
+  </div>
+
+<script>
+/* ============================================================================
+ * CONFIGURATION: Paste your deployed Google Apps Script Web App URL below.
+ * ============================================================================ */
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwwGBvuSGdTttkXqJNjxUimtNOncU2PjE7DG2bMUqVp2WJrnE0kMlWWFNUomam4TWrh/exec';
+
+const STATE = {
+  apiUrl: '',
+  session: null, // { username, passcode, fullName, role, phone }
+  config: {},
+  today: '',
+  areas: [],
+  departments: [],
+  workers: [],
+  checkedMap: {},
+  selectedEmpCodes: new Set(),
+  myCheckIns: [],
+  myCheckOuts: [],
+  adminMasters: { workers: [], users: [] },
+  billingData: null,
+  activeView: ''
+};
+
+// ============================================================================
+// INIT & API COMMUNICATION
+// ============================================================================
+
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const paramApi = params.get('api');
+  if (paramApi) localStorage.setItem('fi_api_url', paramApi.trim());
+
+  const savedApi = localStorage.getItem('fi_api_url');
+  STATE.apiUrl = (savedApi && savedApi.startsWith('http'))
+    ? savedApi
+    : (DEFAULT_API_URL.startsWith('http') ? DEFAULT_API_URL : '');
+
+  if (!STATE.apiUrl) {
+    document.getElementById('apiMissingBanner').classList.remove('hidden');
+    return;
+  }
+
+  bootstrapApp();
+});
+
+async function apiCall(payload, loaderMsg) {
+  if (!STATE.apiUrl) {
+    toast('Server URL not configured. Tap ⚙ to set it.', true);
+    throw new Error('Missing API URL');
+  }
+  showLoader(loaderMsg || 'Syncing...');
+  try {
+    const res = await fetch(STATE.apiUrl, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const text = await res.text();
+    let data;
+    try { data = JSON.parse(text); }
+    catch (e) { throw new Error('Invalid server response. Check Web App access is set to "Anyone".'); }
+
+    if (data && data.expired) {
+      showLockScreen(data.message, data.supportPhone);
+      return data;
+    }
+    return data;
+  } catch (err) {
+    toast(err.message || 'Network error. Please retry.', true);
+    throw err;
+  } finally {
+    hideLoader();
+  }
+}
+
+async function bootstrapApp() {
+  try {
+    const data = await apiCall({ action: 'bootstrap' }, 'Connecting to Field Incharge...');
+    if (!data || !data.ok) return;
+
+    STATE.config = data.config || {};
+    STATE.today = data.today || new Date().toISOString().slice(0, 10);
+    STATE.areas = data.areas || [];
+    STATE.departments = data.departments || [];
+
+    document.getElementById('loginCompanyName').textContent = STATE.config.companyName || 'Site Manpower & DPR';
+    document.getElementById('loginSiteLabel').textContent = STATE.config.siteName || 'Enterprise Edition';
+
+    const dl = document.getElementById('userOptions');
+    dl.innerHTML = (data.users || []).map(u => `<option value="${esc(u.username)}">${esc(u.fullName)} (${esc(u.role)})</option>`).join('');
+
+    // Auto-restore saved session
+    const savedSess = localStorage.getItem('fi_session');
+    if (savedSess) {
+      try {
+        const s = JSON.parse(savedSess);
+        if (s.username && s.passcode) {
+          document.getElementById('loginUser').value = s.username;
+          document.getElementById('loginPass').value = s.passcode;
+          await doLogin(true);
+        }
+      } catch (e) { localStorage.removeItem('fi_session'); }
+    }
+  } catch (e) {}
+}
+
+// ============================================================================
+// AUTHENTICATION & NAVIGATION
+// ============================================================================
+
+async function doLogin(isAuto) {
+  const username = document.getElementById('loginUser').value.trim();
+  const passcode = document.getElementById('loginPass').value.trim();
+  if (!username || !passcode) {
+    if (!isAuto) toast('Enter Username and Passcode.', true);
+    return;
+  }
+
+  try {
+    const data = await apiCall({ action: 'login', username, passcode }, 'Signing in...');
+    if (!data || data.expired) return;
+    if (!data.ok) {
+      if (isAuto) localStorage.removeItem('fi_session');
+      toast(data.message || 'Login failed.', true);
+      return;
+    }
+
+    STATE.session = { ...data.user, passcode };
+    STATE.config = data.config || STATE.config;
+    STATE.today = data.today || STATE.today;
+    STATE.areas = data.areas || STATE.areas;
+    STATE.departments = data.departments || STATE.departments;
+    localStorage.setItem('fi_session', JSON.stringify({ username: data.user.username, passcode }));
+
+    enterApp();
+  } catch (e) {}
+}
+
+function enterApp() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('lockScreen').classList.add('hidden');
+  document.getElementById('appShell').classList.remove('hidden');
+
+  document.getElementById('topSub').textContent = `${STATE.session.fullName} • ${STATE.config.companyName || ''}`;
+
+  // Grace / Expiry banner for Admins
+  const gb = document.getElementById('graceBanner');
+  if (STATE.config.subscriptionStatus === 'GRACE' || STATE.config.subscriptionStatus === 'EXPIRED') {
+    gb.classList.remove('hidden');
+    gb.textContent = `Plan Alert: Subscription status is ${STATE.config.subscriptionStatus} (Expiry: ${STATE.config.expiryDate}). Renew with Field Incharge (${STATE.config.supportPhone}) to prevent supervisor lockout.`;
+  } else {
+    gb.classList.add('hidden');
+  }
+
+  // Initialize date pickers
+  document.getElementById('ciDate').value = STATE.today;
+  document.getElementById('admDate').value = STATE.today;
+  document.getElementById('billFrom').value = STATE.today.slice(0, 8) + '01';
+  document.getElementById('billTo').value = STATE.today;
+
+  populateDropdowns();
+  buildBottomNav();
+
+  if (STATE.session.role === 'ADMIN') {
+    switchView('view-admin-dash');
+  } else {
+    switchView('view-checkin');
+  }
+}
+
+function buildBottomNav() {
+  const nav = document.getElementById('bottomNav');
+  const tabs = STATE.session.role === 'ADMIN'
+    ? [
+        { id: 'view-admin-dash', label: 'Overview' },
+        { id: 'view-admin-billing', label: 'Billing' },
+        { id: 'view-admin-masters', label: 'Masters' },
+        { id: 'view-checkin', label: 'Site Entry' },
+        { id: 'view-admin-config', label: 'Plan' }
+      ]
+    : [
+        { id: 'view-checkin', label: 'Check-In' },
+        { id: 'view-checkout', label: 'DPR Entry' },
+        { id: 'view-report', label: 'Daily Cert' }
+      ];
+
+  nav.innerHTML = tabs.map(t => `
+    <button class="nav-btn" data-view="${t.id}" onclick="switchView('${t.id}')">
+      <div class="nav-dot"></div>
+      <span>${t.label}</span>
+    </button>
+  `).join('');
+}
+
+function switchView(viewId) {
+  STATE.activeView = viewId;
+  document.querySelectorAll('.view').forEach(el => el.classList.add('hidden'));
+  document.getElementById(viewId).classList.remove('hidden');
+
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.view === viewId);
+  });
+
+  if (viewId === 'view-checkin' || viewId === 'view-checkout' || viewId === 'view-report') {
+    loadSupervisorData();
+  } else if (viewId === 'view-admin-dash') {
+    loadAdminDashboard();
+  } else if (viewId === 'view-admin-masters' || viewId === 'view-admin-config') {
+    loadMasters();
+  }
+}
+
+function refreshCurrentView() {
+  if (STATE.activeView) switchView(STATE.activeView);
+}
+
+function showLockScreen(msg, phone) {
+  document.getElementById('appShell').classList.add('hidden');
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('lockScreen').classList.remove('hidden');
+  document.getElementById('lockMessage').textContent = msg || 'Subscription expired.';
+  const btn = document.getElementById('lockCallBtn');
+  if (phone) {
+    btn.href = 'tel:' + phone.replace(/\s+/g, '');
+    btn.textContent = 'Call Field Incharge (' + phone + ')';
+  }
+}
+
+function doLogout() {
+  localStorage.removeItem('fi_session');
+  STATE.session = null;
+  document.getElementById('appShell').classList.add('hidden');
+  document.getElementById('lockScreen').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('loginPass').value = '';
+}
+
+function populateDropdowns() {
+  const areaOpts = '<option value="">-- Select Area --</option>' + STATE.areas.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+  const deptOpts = '<option value="">-- Select Dept --</option>' + STATE.departments.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+
+  ['ciArea', 'coArea'].forEach(id => {
+    const el = document.getElementById(id);
+    const prev = el.value;
+    el.innerHTML = areaOpts;
+    if (prev) el.value = prev;
+  });
+  ['ciDept', 'coDept'].forEach(id => {
+    const el = document.getElementById(id);
+    const prev = el.value;
+    el.innerHTML = deptOpts;
+    if (prev) el.value = prev;
+  });
+
+  const billArea = document.getElementById('billArea');
+  if (billArea) {
+    billArea.innerHTML = '<option value="">All Areas</option>' + STATE.areas.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+  }
+}
+
+// ============================================================================
+// SUPERVISOR: CHECK-IN & CHECK-OUT
+// ============================================================================
+
+async function loadSupervisorData() {
+  const date = document.getElementById('ciDate').value || STATE.today;
+  document.getElementById('coDateBadge').textContent = date;
+
+  try {
+    const data = await apiCall({
+      action: 'getSupervisorData',
+      username: STATE.session.username,
+      passcode: STATE.session.passcode,
+      date
+    }, 'Loading site data...');
+    if (!data || !data.ok) return;
+
+    applySupervisorState(data);
+  } catch (e) {}
+}
+
+function applySupervisorState(data) {
+  STATE.workers = data.workers || [];
+  STATE.checkedMap = data.checkedMap || {};
+  STATE.myCheckIns = data.myCheckIns || [];
+  STATE.myCheckOuts = data.myCheckOuts || [];
+  if (data.areas) STATE.areas = data.areas;
+  if (data.departments) STATE.departments = data.departments;
+  populateDropdowns();
+
+  renderWorkerPicker();
+  renderMyCheckIns();
+  renderMyCheckOuts();
+  renderCertificationPreview();
+  autofillManpowerFromCheckIn();
+  updateLiveCalc();
+}
+
+function renderWorkerPicker() {
+  const q = (document.getElementById('workerSearch').value || '').trim().toLowerCase();
+  const box = document.getElementById('workerPickerList');
+
+  const filtered = STATE.workers.filter(w =>
+    !q ||
+    w.name.toLowerCase().includes(q) ||
+    w.empCode.toLowerCase().includes(q) ||
+    w.oracleId.toLowerCase().includes(q)
+  );
+
+  if (filtered.length === 0) {
+    box.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:12px;">No matching active workers found.</div>';
+    return;
+  }
+
+  box.innerHTML = filtered.slice(0, 120).map(w => {
+    const taken = STATE.checkedMap[w.empCode];
+    const isSel = STATE.selectedEmpCodes.has(w.empCode);
+    const cls = taken ? 'worker-row disabled' : (isSel ? 'worker-row selected' : 'worker-row');
+    return `
+      <div class="${cls}" onclick="${taken ? '' : `toggleWorker('${esc(w.empCode)}')`}">
+        <div>
+          <div class="w-name">${esc(w.name)}</div>
+          <div class="w-meta">${esc(w.empCode)} ${w.oracleId ? '• ' + esc(w.oracleId) : ''} • ${esc(w.designation)}</div>
+        </div>
+        <div>
+          ${taken
+            ? `<span class="pill pill-amber">In: ${esc(taken.area)}</span>`
+            : `<span class="pill ${isSel ? 'pill-blue' : ''}">${isSel ? '✓ Selected' : 'Select'}</span>`
+          }
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('selectedWorkerCount').textContent = `${STATE.selectedEmpCodes.size} selected`;
+}
+
+function toggleWorker(empCode) {
+  if (STATE.selectedEmpCodes.has(empCode)) STATE.selectedEmpCodes.delete(empCode);
+  else STATE.selectedEmpCodes.add(empCode);
+  renderWorkerPicker();
+}
+
+function clearSelectedWorkers() {
+  STATE.selectedEmpCodes.clear();
+  renderWorkerPicker();
+}
+
+async function submitCheckIn() {
+  const date = document.getElementById('ciDate').value || STATE.today;
+  const area = document.getElementById('ciArea').value;
+  const department = document.getElementById('ciDept').value;
+  const empCodes = Array.from(STATE.selectedEmpCodes);
+
+  if (!area || !department) return toast('Select Area and Department first.', true);
+  if (empCodes.length === 0) return toast('Select at least one worker.', true);
+
+  try {
+    const data = await apiCall({
+      action: 'submitCheckIn',
+      username: STATE.session.username,
+      passcode: STATE.session.passcode,
+      date, area, department, empCodes
+    }, 'Saving Check-In...');
+    if (!data || !data.ok) return toast(data ? data.message : 'Failed.', true);
+
+    STATE.selectedEmpCodes.clear();
+    applySupervisorState(data);
+    toast(data.message || 'Checked in successfully.');
+  } catch (e) {}
+}
+
+function renderMyCheckIns() {
+  const tbody = document.getElementById('myCheckInTable');
+  let scaff = 0, help = 0;
+  STATE.myCheckIns.forEach(r => {
+    if (r.designation.includes('SCAFFOLDER')) scaff++;
+    else if (r.designation.includes('HELPER')) help++;
+  });
+
+  document.getElementById('myCiCount').textContent = STATE.myCheckIns.length;
+  document.getElementById('myCiBreakdown').textContent = `${scaff}S / ${help}H`;
+
+  if (STATE.myCheckIns.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);">No workers checked in for this date.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = STATE.myCheckIns.map(r => `
+    <tr>
+      <td><strong>${esc(r.name)}</strong><div style="font-size:10.5px;color:var(--muted);">${esc(r.empCode)}</div></td>
+      <td>${esc(r.designation)}</td>
+      <td>${esc(r.area)}<div style="font-size:10px;color:var(--muted);">${esc(r.department)}</div></td>
+      <td><button class="btn btn-red btn-sm" onclick="deleteCheckIn('${esc(r.entryId)}')">✕</button></td>
+    </tr>
+  `).join('');
+}
+
+async function deleteCheckIn(entryId) {
+  if (!confirm('Remove this worker from today\'s Check-In?')) return;
+  const date = document.getElementById('ciDate').value || STATE.today;
+  try {
+    const data = await apiCall({
+      action: 'deleteCheckIn',
+      username: STATE.session.username,
+      passcode: STATE.session.passcode,
+      entryId, date
+    }, 'Removing...');
+    if (!data || !data.ok) return toast(data ? data.message : 'Delete failed.', true);
+    applySupervisorState(data);
+    toast(data.message);
+  } catch (e) {}
+}
+
+function autofillManpowerFromCheckIn() {
+  let scaff = 0, help = 0;
+  let lastArea = '', lastDept = '';
+  STATE.myCheckIns.forEach(r => {
+    if (r.designation.includes('SCAFFOLDER')) scaff++;
+    else if (r.designation.includes('HELPER')) help++;
+    lastArea = r.area;
+    lastDept = r.department;
+  });
+
+  if (Number(document.getElementById('coScaffCount').value) === 0 && scaff > 0) {
+    document.getElementById('coScaffCount').value = scaff;
+  }
+  if (Number(document.getElementById('coHelpCount').value) === 0 && help > 0) {
+    document.getElementById('coHelpCount').value = help;
+  }
+  if (!document.getElementById('coArea').value && lastArea) document.getElementById('coArea').value = lastArea;
+  if (!document.getElementById('coDept').value && lastDept) document.getElementById('coDept').value = lastDept;
+}
+
+function toggleDimensionFields() {
+  const jt = document.getElementById('coJobType').value;
+  const show = (jt === 'Erection' || jt === 'Dismantling' || jt === 'Modification');
+  document.getElementById('dimSection').classList.toggle('hidden', !show);
+  updateLiveCalc();
+}
+
+function updateLiveCalc() {
+  const s = document.getElementById('coStart').value;
+  const e = document.getElementById('coEnd').value;
+  const shift = document.getElementById('coShift').value;
+  let hrs = 0;
+  if (s && e) {
+    const [sh, sm] = s.split(':').map(Number);
+    const [eh, em] = e.split(':').map(Number);
+    let sMin = sh * 60 + sm;
+    let eMin = eh * 60 + em;
+    if (eMin <= sMin && shift === 'Night') eMin += 1440;
+    if (eMin > sMin) hrs = Math.round(((eMin - sMin) / 60) * 100) / 100;
+  }
+  document.getElementById('liveHrs').textContent = hrs.toFixed(2) + ' hrs';
+
+  const jt = document.getElementById('coJobType').value;
+  const needsVol = (jt === 'Erection' || jt === 'Dismantling' || jt === 'Modification');
+  let vol = 0;
+  if (needsVol) {
+    const l = parseFloat(document.getElementById('coL').value) || 0;
+    const w = parseFloat(document.getElementById('coW').value) || 0;
+    const h = parseFloat(document.getElementById('coH').value) || 0;
+    const n = parseFloat(document.getElementById('coNos').value) || 0;
+    vol = Math.round((l * w * h * n) * 100) / 100;
+  }
+  document.getElementById('liveVol').textContent = vol.toFixed(2) + ' m³';
+}
+
+async function submitCheckOut() {
+  const date = document.getElementById('ciDate').value || STATE.today;
+  const payload = {
+    date,
+    area: document.getElementById('coArea').value,
+    department: document.getElementById('coDept').value,
+    jobType: document.getElementById('coJobType').value,
+    tagNo: document.getElementById('coTag').value.trim() || '-',
+    workLocation: document.getElementById('coLocation').value.trim(),
+    scaffType: document.getElementById('coScaffType').value,
+    elevation: document.getElementById('coElevation').value,
+    clientEngName: document.getElementById('coEngName').value.trim(),
+    shift: document.getElementById('coShift').value,
+    startTime: document.getElementById('coStart').value,
+    endTime: document.getElementById('coEnd').value,
+    scaffolders: parseInt(document.getElementById('coScaffCount').value, 10) || 0,
+    helpers: parseInt(document.getElementById('coHelpCount').value, 10) || 0,
+    l: parseFloat(document.getElementById('coL').value) || 0,
+    w: parseFloat(document.getElementById('coW').value) || 0,
+    h: parseFloat(document.getElementById('coH').value) || 0,
+    nos: parseFloat(document.getElementById('coNos').value) || 0
+  };
+
+  if (!payload.area || !payload.department) return toast('Select Area and Department.', true);
+  if (payload.workLocation.length < 3) return toast('Enter exact Work Location.', true);
+  if (payload.clientEngName.length < 2) return toast('Enter Client Engineer Name.', true);
+  if (payload.scaffolders + payload.helpers <= 0) return toast('Enter Scaffolders/Helpers count.', true);
+
+  const needsVol = ['Erection', 'Dismantling', 'Modification'].includes(payload.jobType);
+  if (needsVol && (payload.l <= 0 || payload.w <= 0 || payload.h <= 0 || payload.nos <= 0)) {
+    return toast('L, W, H, and Nos must all be greater than 0.', true);
+  }
+
+  try {
+    const data = await apiCall({
+      action: 'submitCheckOut',
+      username: STATE.session.username,
+      passcode: STATE.session.passcode,
+      payload
+    }, 'Saving DPR Entry...');
+    if (!data || !data.ok) return toast(data ? data.message : 'Save failed.', true);
+
+    // Clear dimension inputs for next job
+    ['coTag', 'coLocation', 'coL', 'coW', 'coH'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('coNos').value = '1';
+    applySupervisorState(data);
+    toast(data.message);
+  } catch (e) {}
+}
+
+function renderMyCheckOuts() {
+  const tbody = document.getElementById('myCheckOutTable');
+  const totalVol = STATE.myCheckOuts.reduce((a, b) => a + (Number(b.volume) || 0), 0);
+  document.getElementById('myCoCount').textContent = STATE.myCheckOuts.length;
+  document.getElementById('myCoVol').textContent = totalVol.toFixed(2) + ' m³';
+
+  if (STATE.myCheckOuts.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No DPR entries submitted yet today.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = STATE.myCheckOuts.map(r => `
+    <tr>
+      <td>#${r.slNo}</td>
+      <td><strong>${esc(r.area)}</strong><div style="font-size:10.5px;color:var(--muted);">${esc(r.workLocation)}</div></td>
+      <td>${esc(r.jobType)}<div style="font-size:10px;color:var(--muted);">${esc(r.startTime)}–${esc(r.endTime)}</div></td>
+      <td><strong>${Number(r.volume).toFixed(2)}</strong></td>
+      <td><button class="btn btn-red btn-sm" onclick="deleteCheckOut('${esc(r.entryId)}')">✕</button></td>
+    </tr>
+  `).join('');
+}
+
+async function deleteCheckOut(entryId) {
+  if (!confirm('Delete this DPR entry permanently?')) return;
+  const date = document.getElementById('ciDate').value || STATE.today;
+  try {
+    const data = await apiCall({
+      action: 'deleteCheckOut',
+      username: STATE.session.username,
+      passcode: STATE.session.passcode,
+      entryId, date
+    }, 'Deleting DPR...');
+    if (!data || !data.ok) return toast(data ? data.message : 'Delete failed.', true);
+    applySupervisorState(data);
+    toast(data.message);
+  } catch (e) {}
+}
+
+// ============================================================================
+// DAILY CERTIFICATION REPORT (PDF, JPG & WHATSAPP)
+// ============================================================================
+
+function renderCertificationPreview() {
+  const date = document.getElementById('ciDate').value || STATE.today;
+  document.getElementById('certCompany').textContent = (STATE.config.companyName || 'FIELD INCHARGE').toUpperCase();
+  document.getElementById('certSite').textContent = `${STATE.config.siteName || ''} ${STATE.config.clientName ? '| Client: ' + STATE.config.clientName : ''}`;
+  document.getElementById('certMeta').textContent = `Date: ${date} | Supervisor: ${STATE.session.fullName}`;
+
+  const tbody = document.getElementById('certTableBody');
+  let totalVol = 0;
+
+  if (STATE.myCheckOuts.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;color:#64748b;padding:14px;">No DPR entries for this date.</td></tr>';
+  } else {
+    tbody.innerHTML = STATE.myCheckOuts.map(r => {
+      totalVol += Number(r.volume) || 0;
+      const dims = r.volume > 0 ? `${r.l}×${r.w}×${r.h}×${r.nos}` : '-';
+      return `
+        <tr>
+          <td>${r.slNo}</td>
+          <td>${esc(r.area)}</td>
+          <td>${esc(r.department)}</td>
+          <td>${esc(r.jobType)}</td>
+          <td>${esc(r.tagNo)}</td>
+          <td>${esc(r.workLocation)}</td>
+          <td>${esc(r.scaffType)} (${esc(r.elevation)})</td>
+          <td>${esc(r.startTime)}-${esc(r.endTime)} (${r.durationHrs}h)</td>
+          <td>${r.scaffolders}S/${r.helpers}H</td>
+          <td>${dims}</td>
+          <td><strong>${Number(r.volume).toFixed(2)}</strong></td>
+          <td>${esc(r.clientEngName)}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+  document.getElementById('certTotalVol').textContent = totalVol.toFixed(2);
+}
+
+function downloadCertPDF() {
+  if (STATE.myCheckOuts.length === 0) return toast('No DPR entries to export.', true);
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const date = document.getElementById('ciDate').value || STATE.today;
+
+  doc.setFontSize(14);
+  doc.setFont('helvetica', 'bold');
+  doc.text((STATE.config.companyName || 'FIELD INCHARGE').toUpperCase(), 14, 14);
+  doc.setFontSize(14);
+  doc.text('DAILY CERTIFICATION', 283, 14, { align: 'right' });
+
+  doc.setFontSize(9.5);
+  doc.setFont('helvetica', 'normal');
+  doc.text(`Site: ${STATE.config.siteName || '-'}   |   Client: ${STATE.config.clientName || '-'}`, 14, 20);
+  doc.text(`Date: ${date}   |   Supervisor: ${STATE.session.fullName}`, 283, 20, { align: 'right' });
+
+  let totalVol = 0;
+  const rows = STATE.myCheckOuts.map(r => {
+    totalVol += Number(r.volume) || 0;
+    return [
+      r.slNo, r.area, r.department, r.jobType, r.tagNo, r.workLocation,
+      `${r.scaffType}\n${r.elevation}`, `${r.startTime}-${r.endTime}\n(${r.durationHrs}h)`,
+      `${r.scaffolders}S/${r.helpers}H`,
+      r.volume > 0 ? `${r.l}x${r.w}x${r.h}x${r.nos}` : '-',
+      Number(r.volume).toFixed(2), r.clientEngName
+    ];
+  });
+  rows.push(['', '', '', '', '', '', '', '', '', 'TOTAL (m³)', totalVol.toFixed(2), '']);
+
+  doc.autoTable({
+    startY: 25,
+    head: [['SL', 'Area', 'Dept', 'Job', 'Tag', 'Work Location', 'Type/Elev', 'Timing', 'Manp', 'L×W×H×Nos', 'Vol', 'Client Eng']],
+    body: rows,
+    theme: 'grid',
+    styles: { fontSize: 8, cellPadding: 2 },
+    headStyles: { fillColor: [15, 23, 42] }
+  });
+
+  const y = Math.min(doc.lastAutoTable.finalY + 22, 192);
+  doc.setFontSize(9);
+  doc.line(18, y, 80, y); doc.text('Contractor Supervisor', 49, y + 5, { align: 'center' });
+  doc.line(115, y, 180, y); doc.text('Site Incharge', 147.5, y + 5, { align: 'center' });
+  doc.line(212, y, 280, y); doc.text('Client Engineer Sign & Stamp', 246, y + 5, { align: 'center' });
+
+  doc.save(`DAILY_CERTIFICATION_${STATE.session.username}_${date}.pdf`);
+  toast('Daily Certification PDF downloaded.');
+}
+
+async function downloadCertJPG() {
+  if (STATE.myCheckOuts.length === 0) return toast('No DPR entries to export.', true);
+  showLoader('Generating JPG...');
+  try {
+    const el = document.getElementById('certPrintArea');
+    const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff' });
+    const link = document.createElement('a');
+    const date = document.getElementById('ciDate').value || STATE.today;
+    link.download = `DAILY_CERTIFICATION_${STATE.session.username}_${date}.jpg`;
+    link.href = canvas.toDataURL('image/jpeg', 0.94);
+    link.click();
+    toast('Daily Certification JPG downloaded.');
+  } catch (e) {
+    toast('Could not generate JPG.', true);
+  } finally {
+    hideLoader();
+  }
+}
+
+function shareWhatsApp() {
+  const date = document.getElementById('ciDate').value || STATE.today;
+  const totalVol = STATE.myCheckOuts.reduce((a, b) => a + (Number(b.volume) || 0), 0);
+  const lines = [
+    `*DAILY CERTIFICATION — ${STATE.config.companyName || 'Field Incharge'}*`,
+    `Site: ${STATE.config.siteName || '-'}`,
+    `Date: ${date}`,
+    `Supervisor: ${STATE.session.fullName}`,
+    `Checked-In Team: ${STATE.myCheckIns.length}`,
+    `Total Jobs: ${STATE.myCheckOuts.length} | Total Volume: *${totalVol.toFixed(2)} m³*`,
+    `---`
+  ];
+  STATE.myCheckOuts.forEach((r, idx) => {
+    lines.push(`${idx + 1}. [${r.area}] ${r.jobType} - ${r.workLocation} (${r.volume} m³)`);
+  });
+  window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+}
+
+// ============================================================================
+// ADMIN: LIVE OVERVIEW, BILLING & MASTERS
+// ============================================================================
+
+async function loadAdminDashboard() {
+  const date = document.getElementById('admDate').value || STATE.today;
+  try {
+    const data = await apiCall({
+      action: 'getAdminDashboard',
+      username: STATE.session.username,
+      passcode: STATE.session.passcode,
+      date
+    }, 'Loading live dashboard...');
+    if (!data || !data.ok) return;
+
+    const s = data.stats;
+    document.getElementById('kpiHead').textContent = s.totalHeadcount;
+    document.getElementById('kpiVol').textContent = s.totalVol.toFixed(1);
+    document.getElementById('kpiScaff').textContent = `${s.scaffolder} / ${s.helper}`;
+    document.getElementById('kpiJobs').textContent = s.totalJobs;
+
+    const aBody = document.getElementById('admAreaTable');
+    aBody.innerHTML = (data.areaSummary.length === 0)
+      ? '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No check-ins recorded for this date.</td></tr>'
+      : data.areaSummary.map(a => `
+          <tr>
+            <td><strong>${esc(a.area)}</strong><div style="font-size:10.5px;color:var(--muted);">${esc(a.department)}</div></td>
+            <td>${a.scaffolder}</td><td>${a.helper}</td><td>${a.supervisor}</td>
+            <td><strong>${a.total}</strong></td>
+            <td style="font-size:11px;">${esc(a.supervisors)}</td>
+          </tr>
+        `).join('');
+
+    const sBody = document.getElementById('admSupTable');
+    sBody.innerHTML = data.supervisorStatus.map(sup => `
+      <tr>
+        <td><strong>${esc(sup.name)}</strong></td>
+        <td><span class="pill ${sup.status === 'Present' ? 'pill-green' : 'pill-red'}">${sup.status}</span></td>
+        <td>${sup.phone ? `<a href="tel:${esc(sup.phone)}" class="btn btn-outline btn-sm" style="text-decoration:none;">📞 Call</a>` : '-'}</td>
+      </tr>
+    `).join('');
+  } catch (e) {}
+}
+
+async function runBillingReport() {
+  const fromDate = document.getElementById('billFrom').value;
+  const toDate = document.getElementById('billTo').value;
+  const area = document.getElementById('billArea').value;
+  const jobType = document.getElementById('billJob').value;
+
+  try {
+    const data = await apiCall({
+      action: 'getBillingReport',
+      username: STATE.session.username,
+      passcode: STATE.session.passcode,
+      fromDate, toDate, area, jobType
+    }, 'Compiling billing report...');
+    if (!data || !data.ok) return toast(data ? data.message : 'Failed.', true);
+
+    STATE.billingData = data;
+    document.getElementById('billingResultCard').classList.remove('hidden');
+    document.getElementById('billTotalBadge').textContent = data.summary.totalVolume.toFixed(2) + ' m³';
+
+    const jtHtml = Object.entries(data.summary.byJobType)
+      .map(([k, v]) => `<div>• <strong>${esc(k)}:</strong> ${Number(v).toFixed(2)} m³</div>`).join('');
+    const elHtml = Object.entries(data.summary.byElevation)
+      .map(([k, v]) => `<div>• ${esc(k)}: ${Number(v).toFixed(2)} m³</div>`).join('');
+
+    document.getElementById('billSummaryBoxes').innerHTML = `
+      <div><strong>Period:</strong> ${esc(data.fromDate)} to ${esc(data.toDate)}</div>
+      <div><strong>Total DPR Jobs:</strong> ${data.summary.totalJobs} &bull; <strong>Total Man-Days:</strong> ${data.summary.totalManDays}</div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:8px 0;">
+      <strong>Volume by Job Type:</strong>${jtHtml || '<div>No volume data</div>'}
+      <div style="margin-top:6px;"><strong>Volume by Scaffolding Type &amp; Elevation:</strong>${elHtml || '<div>-</div>'}</div>
+    `;
+  } catch (e) {}
+}
+
+function exportBillingExcel() {
+  const b = STATE.billingData;
+  if (!b) return toast('Generate report first.', true);
+  const wb = XLSX.utils.book_new();
+
+  const sumRows = [
+    ['Field Incharge — Monthly Billing Summary'],
+    ['Company', STATE.config.companyName || ''],
+    ['Site', STATE.config.siteName || ''],
+    ['Period', `${b.fromDate} to ${b.toDate}`],
+    ['Total Jobs', b.summary.totalJobs],
+    ['Total Man-Days', b.summary.totalManDays],
+    ['Total Volume (m3)', b.summary.totalVolume],
+    [],
+    ['Job Type Breakdown', 'Volume (m3)'],
+    ...Object.entries(b.summary.byJobType)
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sumRows), 'Billing_Summary');
+
+  const coSheet = XLSX.utils.json_to_sheet(b.checkOuts);
+  XLSX.utils.book_append_sheet(wb, coSheet, 'DPR_CheckOut');
+
+  const ciSheet = XLSX.utils.json_to_sheet(b.checkIns);
+  XLSX.utils.book_append_sheet(wb, ciSheet, 'Manpower_CheckIn');
+
+  XLSX.writeFile(wb, `FieldIncharge_Billing_${b.fromDate}_to_${b.toDate}.xlsx`);
+  toast('Excel billing workbook downloaded.');
+}
+
+function exportBillingPDF() {
+  const b = STATE.billingData;
+  if (!b || b.checkOuts.length === 0) return toast('No DPR entries in selected range.', true);
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+  doc.setFontSize(13); doc.setFont('helvetica', 'bold');
+  doc.text(`${(STATE.config.companyName || 'FIELD INCHARGE').toUpperCase()} — BILLING SUMMARY`, 14, 14);
+  doc.setFontSize(9.5); doc.setFont('helvetica', 'normal');
+  doc.text(`Period: ${b.fromDate} to ${b.toDate} | Jobs: ${b.summary.totalJobs} | Man-Days: ${b.summary.totalManDays} | Total Volume: ${b.summary.totalVolume.toFixed(2)} m³`, 14, 20);
+
+  const rows = b.checkOuts.map(r => [
+    r.slNo, r.date, r.area, r.department, r.jobType, r.workLocation,
+    `${r.scaffType} (${r.elevation})`, `${r.scaffolders}S/${r.helpers}H`,
+    r.volume > 0 ? `${r.l}x${r.w}x${r.h}x${r.nos}` : '-', Number(r.volume).toFixed(2), r.supervisor
+  ]);
+
+  doc.autoTable({
+    startY: 25,
+    head: [['SL', 'Date', 'Area', 'Dept', 'Job', 'Location', 'Type/Elev', 'Manp', 'Dims', 'Vol', 'Supervisor']],
+    body: rows,
+    theme: 'grid',
+    styles: { fontSize: 7.5, cellPadding: 1.8 },
+    headStyles: { fillColor: [15, 23, 42] }
+  });
+
+  doc.save(`FieldIncharge_Billing_${b.fromDate}_to_${b.toDate}.pdf`);
+  toast('Billing PDF downloaded.');
+}
+
+// ============================================================================
+// ADMIN: MASTERS & SITE CONFIG
+// ============================================================================
+
+async function loadMasters() {
+  try {
+    const data = await apiCall({
+      action: 'getMasters',
+      username: STATE.session.username,
+      passcode: STATE.session.passcode
+    }, 'Loading master records...');
+    if (!data || !data.ok) return;
+
+    applyMastersState(data);
+  } catch (e) {}
+}
+
+function applyMastersState(data) {
+  STATE.adminMasters.workers = data.workers || [];
+  STATE.adminMasters.users = data.users || [];
+  STATE.areas = data.areas || [];
+  STATE.departments = data.departments || [];
+  STATE.config = data.config || STATE.config;
+  populateDropdowns();
+
+  renderAdminWorkers();
+  renderAdminUsers();
+  renderAdminAreaDepts();
+  renderConfigPanel();
+}
+
+function switchMasterSub(name, btn) {
+  document.querySelectorAll('.master-sub').forEach(el => el.classList.add('hidden'));
+  document.getElementById('sub-' + name).classList.remove('hidden');
+  document.querySelectorAll('.subtab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function renderAdminWorkers() {
+  const q = (document.getElementById('mWSearch').value || '').trim().toLowerCase();
+  const list = STATE.adminMasters.workers.filter(w =>
+    !q || w.name.toLowerCase().includes(q) || w.empCode.toLowerCase().includes(q)
+  );
+  document.getElementById('mWCount').textContent = STATE.adminMasters.workers.length;
+  document.getElementById('admWorkerTable').innerHTML = list.slice(0, 100).map(w => `
+    <tr>
+      <td><strong>${esc(w.name)}</strong><div style="font-size:10.5px;color:var(--muted);">${esc(w.empCode)} ${w.oracleId ? '• ' + esc(w.oracleId) : ''}</div></td>
+      <td>${esc(w.designation)}</td>
+      <td><span class="pill ${w.status === 'ACTIVE' ? 'pill-green' : 'pill-red'}">${esc(w.status)}</span></td>
+      <td><button class="btn btn-outline btn-sm" onclick='fillWorkerForm(${JSON.stringify(w)})'>Edit</button></td>
+    </tr>
+  `).join('');
+}
+
+function fillWorkerForm(w) {
+  document.getElementById('mEmpCode').value = w.empCode;
+  document.getElementById('mOracleId').value = w.oracleId;
+  document.getElementById('mWName').value = w.name;
+  document.getElementById('mWDesig').value = w.designation;
+  document.getElementById('mWStatus').value = w.status;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function saveWorker() {
+  const worker = {
+    empCode: document.getElementById('mEmpCode').value.trim(),
+    oracleId: document.getElementById('mOracleId').value.trim(),
+    name: document.getElementById('mWName').value.trim(),
+    designation: document.getElementById('mWDesig').value,
+    status: document.getElementById('mWStatus').value
+  };
+  if (!worker.empCode || !worker.name) return toast('EmpCode and Name required.', true);
+
+  try {
+    const data = await apiCall({
+      action: 'saveWorker',
+      username: STATE.session.username,
+      passcode: STATE.session.passcode,
+      worker
+    }, 'Saving worker...');
+    if (!data || !data.ok) return toast(data ? data.message : 'Failed.', true);
+    ['mEmpCode', 'mOracleId', 'mWName'].forEach(id => document.getElementById(id).value = '');
+    applyMastersState(data);
+    toast(data.message);
+  } catch (e) {}
+}
+
+function renderAdminUsers() {
+  document.getElementById('admUserTable').innerHTML = STATE.adminMasters.users.map(u => `
+    <tr>
+      <td><strong>${esc(u.username)}</strong><div style="font-size:10.5px;color:var(--muted);">${esc(u.fullName)}</div></td>
+      <td><span class="pill ${u.role === 'ADMIN' ? 'pill-blue' : 'pill-amber'}">${esc(u.role)}</span></td>
+      <td>${esc(u.passcode)}</td>
+      <td><button class="btn btn-outline btn-sm" onclick='fillUserForm(${JSON.stringify(u)})'>Edit</button></td>
+    </tr>
+  `).join('');
+}
+
+function fillUserForm(u) {
+  document.getElementById('mUName').value = u.username;
+  document.getElementById('mUPass').value = u.passcode;
+  document.getElementById('mUFull').value = u.fullName;
+  document.getElementById('mUPhone').value = u.phone;
+  document.getElementById('mURole').value = u.role;
+  document.getElementById('mUStatus').value = u.status;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function saveUser() {
+  const user = {
+    username: document.getElementById('mUName').value.trim(),
+    passcode: document.getElementById('mUPass').value.trim(),
+    fullName: document.getElementById('mUFull').value.trim(),
+    phone: document.getElementById('mUPhone').value.trim(),
+    role: document.getElementById('mURole').value,
+    status: document.getElementById('mUStatus').value
+  };
+  if (!user.username || !user.passcode) return toast('Username and 4–6 digit PIN required.', true);
+
+  try {
+    const data = await apiCall({
+      action: 'saveUser',
+      username: STATE.session.username,
+      passcode: STATE.session.passcode,
+      user
+    }, 'Saving account...');
+    if (!data || !data.ok) return toast(data ? data.message : 'Failed.', true);
+    ['mUName', 'mUPass', 'mUFull', 'mUPhone'].forEach(id => document.getElementById(id).value = '');
+    applyMastersState(data);
+    toast(data.message);
+  } catch (e) {}
+}
+
+function renderAdminAreaDepts() {
+  document.getElementById('admAreaTags').innerHTML = STATE.areas.map(a => `
+    <span class="pill pill-blue" style="padding:5px 10px;display:inline-flex;align-items:center;gap:6px;">
+      ${esc(a)} <b style="cursor:pointer;" onclick="saveMasterItem('AREA','DELETE','${esc(a)}')">✕</b>
+    </span>
+  `).join('');
+
+  document.getElementById('admDeptTags').innerHTML = STATE.departments.map(d => `
+    <span class="pill pill-amber" style="padding:5px 10px;display:inline-flex;align-items:center;gap:6px;">
+      ${esc(d)} <b style="cursor:pointer;" onclick="saveMasterItem('DEPT','DELETE','${esc(d)}')">✕</b>
+    </span>
+  `).join('');
+}
+
+async function saveMasterItem(type, op, existingVal) {
+  const inputId = type === 'DEPT' ? 'newDeptInput' : 'newAreaInput';
+  const value = existingVal || document.getElementById(inputId).value.trim();
+  if (!value) return toast('Enter a name first.', true);
+  if (op === 'DELETE' && !confirm(`Remove "${value}"?`)) return;
+
+  try {
+    const data = await apiCall({
+      action: 'saveMasterItem',
+      username: STATE.session.username,
+      passcode: STATE.session.passcode,
+      type, op, value
+    }, 'Updating...');
+    if (!data || !data.ok) return toast(data ? data.message : 'Failed.', true);
+    if (!existingVal) document.getElementById(inputId).value = '';
+    applyMastersState(data);
+    toast(data.message);
+  } catch (e) {}
+}
+
+function renderConfigPanel() {
+  const c = STATE.config;
+  const activeCount = STATE.adminMasters.workers.filter(w => w.status === 'ACTIVE').length;
+  document.getElementById('planStatusBox').innerHTML = `
+    <div><strong>Status:</strong> <span class="pill ${c.subscriptionStatus === 'ACTIVE' ? 'pill-green' : 'pill-red'}">${esc(c.subscriptionStatus || 'ACTIVE')}</span></div>
+    <div><strong>Valid Until:</strong> ${esc(c.expiryDate || '-')}</div>
+    <div><strong>Worker Capacity:</strong> ${activeCount} / ${c.maxWorkers || 150} active workers</div>
+    <div><strong>Billing Support:</strong> ${esc(c.supportPhone || '-')}</div>
+  `;
+  document.getElementById('cfgCompany').value = c.companyName || '';
+  document.getElementById('cfgSite').value = c.siteName || '';
+  document.getElementById('cfgClient').value = c.clientName || '';
+}
+
+async function savePublicConfig() {
+  try {
+    const data = await apiCall({
+      action: 'savePublicConfig',
+      username: STATE.session.username,
+      passcode: STATE.session.passcode,
+      companyName: document.getElementById('cfgCompany').value.trim(),
+      siteName: document.getElementById('cfgSite').value.trim(),
+      clientName: document.getElementById('cfgClient').value.trim()
+    }, 'Saving branding...');
+    if (!data || !data.ok) return toast(data ? data.message : 'Failed.', true);
+    STATE.config = data.config;
+    renderConfigPanel();
+    toast(data.message);
+  } catch (e) {}
+}
+
+async function runArchive() {
+  if (!confirm('Move all previous months\' CheckIn and CheckOut logs into a new backup Google Sheet?')) return;
+  try {
+    const data = await apiCall({
+      action: 'archivePreviousMonth',
+      username: STATE.session.username,
+      passcode: STATE.session.passcode
+    }, 'Archiving old logs...');
+    if (!data || !data.ok) return toast(data ? data.message : 'Archive failed.', true);
+    toast(data.message);
+  } catch (e) {}
+}
+
+// ============================================================================
+// UI UTILITIES
+// ============================================================================
+
+function openApiModal() {
+  document.getElementById('apiUrlInput').value = STATE.apiUrl || '';
+  document.getElementById('apiModal').classList.remove('hidden');
+}
+
+function closeApiModal() {
+  document.getElementById('apiModal').classList.add('hidden');
+}
+
+function saveApiUrl() {
+  const url = document.getElementById('apiUrlInput').value.trim();
+  if (!url.startsWith('https://script.google.com/')) {
+    return toast('Enter a valid Google Apps Script Web App URL.', true);
+  }
+  localStorage.setItem('fi_api_url', url);
+  location.reload();
+}
+
+function showLoader(msg) {
+  document.getElementById('loaderText').textContent = msg || 'Loading...';
+  document.getElementById('loader').classList.remove('hidden');
+}
+
+function hideLoader() {
+  document.getElementById('loader').classList.add('hidden');
+}
+
+let toastTimer;
+function toast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + (isErr ? 'err' : 'ok');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+}
+
+function esc(str) {
+  return String(str === null || str === undefined ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+</script>
+</body>
+</html>
