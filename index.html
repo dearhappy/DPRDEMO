@@ -8,7 +8,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Field Incharge</title>
 
-  <!-- Reliable CDN Libraries for PDF, JPG & Excel Exports -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -19,7 +18,6 @@
       --navy: #0f172a;
       --navy-light: #1e293b;
       --accent: #f59e0b;
-      --accent-dark: #d97706;
       --green: #059669;
       --red: #dc2626;
       --blue: #2563eb;
@@ -38,20 +36,13 @@
       color: var(--text);
       padding-bottom: 82px;
     }
-
     .hidden { display: none !important; }
 
     /* Top App Bar */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: var(--navy);
-      color: #fff;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      position: sticky; top: 0; z-index: 40;
+      background: var(--navy); color: #fff;
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
     }
     .brand { display: flex; align-items: center; gap: 10px; }
@@ -69,24 +60,18 @@
       padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
 
-    /* Main Container */
     .container { max-width: 780px; margin: 0 auto; padding: 14px; }
 
-    /* Cards */
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
     .card-title {
       font-size: 15px; font-weight: 800; color: var(--navy);
-      margin: 0 0 12px 0; display: flex; align-items: center; justify-content: space-between;
+      margin: 0 0 12px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
 
-    /* Forms */
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .field { margin-bottom: 11px; }
@@ -101,7 +86,6 @@
     }
     .field input:focus, .field select:focus { border-color: var(--blue); }
 
-    /* Buttons */
     .btn {
       width: 100%; padding: 12px 14px; border: none; border-radius: 10px;
       font-size: 14px; font-weight: 700; cursor: pointer;
@@ -115,7 +99,6 @@
     .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
     .btn-sm { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 7px; }
 
-    /* KPI Boxes */
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     @media (min-width: 600px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
     .kpi {
@@ -128,7 +111,6 @@
     .kpi-val { font-size: 22px; font-weight: 800; color: var(--navy); }
     .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
 
-    /* Worker Picker */
     .worker-list {
       max-height: 280px; overflow-y: auto; border: 1px solid var(--border);
       border-radius: 10px; background: #f8fafc;
@@ -151,13 +133,11 @@
     .pill-amber { background: #fef3c7; color: #92400e; }
     .pill-blue { background: #dbeafe; color: #1e40af; }
 
-    /* Lists & Tables */
     .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 8px 7px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: #f8fafc; color: var(--muted); font-weight: 800; text-transform: uppercase; font-size: 10.5px; }
 
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
       background: #fff; border-top: 1px solid var(--border);
@@ -170,12 +150,9 @@
       display: flex; flex-direction: column; align-items: center; gap: 3px;
     }
     .nav-btn.active { color: var(--navy); }
-    .nav-dot {
-      width: 28px; height: 4px; border-radius: 4px; background: transparent; margin-bottom: 2px;
-    }
+    .nav-dot { width: 28px; height: 4px; border-radius: 4px; background: transparent; margin-bottom: 2px; }
     .nav-btn.active .nav-dot { background: var(--accent); }
 
-    /* Sub-tabs */
     .subtabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
     .subtab {
       padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
@@ -183,7 +160,6 @@
     }
     .subtab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
-    /* Live Calculation Banner */
     .calc-bar {
       background: #0f172a; color: #fff; border-radius: 10px; padding: 10px 14px;
       display: flex; justify-content: space-between; align-items: center;
@@ -191,14 +167,12 @@
     }
     .calc-bar strong { color: var(--accent); font-size: 16px; }
 
-    /* Warning Banner */
     .warn-banner {
       background: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
       padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
       margin-bottom: 12px;
     }
 
-    /* Login & Lock Screens */
     .center-wrap {
       min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px;
       background: linear-gradient(155deg, #0f172a 0%, #1e293b 100%);
@@ -208,22 +182,30 @@
       padding: 24px 20px; box-shadow: 0 20px 45px rgba(0,0,0,0.35);
     }
 
-    /* Certification Preview Box */
+    /* Certification Preview Sheet */
     .cert-sheet {
       background: #fff; border: 2px solid #0f172a; padding: 14px; border-radius: 6px;
-      min-width: 780px; color: #000;
+      min-width: 840px; color: #000;
     }
     .cert-header {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: flex-start;
       border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 10px;
     }
+    .cert-sec-title {
+      font-size: 11.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.4px;
+      background: #e2e8f0; color: #0f172a; padding: 5px 8px; margin: 12px 0 6px;
+      border-left: 4px solid #0f172a;
+    }
+    .cert-table { border: 1px solid #64748b; font-size: 11px; }
+    .cert-table th, .cert-table td { border: 1px solid #94a3b8; padding: 5px 6px; }
+    .cert-table th { background: #0f172a; color: #fff; font-size: 10px; }
+    .ot-box { min-width: 95px; height: 26px; background: #fff; }
     .cert-sigs {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
       margin-top: 28px; text-align: center; font-size: 11px; font-weight: 700;
     }
     .sig-line { border-top: 1px solid #334155; padding-top: 5px; margin-top: 26px; }
 
-    /* Loader & Toast */
     .loader-overlay {
       position: fixed; inset: 0; z-index: 100; background: rgba(15,23,42,0.55);
       display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff;
@@ -242,15 +224,6 @@
     }
     .toast.ok { background: var(--green); }
     .toast.err { background: var(--red); }
-
-    /* Modal */
-    .modal-bg {
-      position: fixed; inset: 0; z-index: 90; background: rgba(15,23,42,0.65);
-      display: flex; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-box {
-      width: 100%; max-width: 420px; background: #fff; border-radius: 14px; padding: 18px;
-    }
   </style>
 </head>
 <body>
@@ -264,51 +237,30 @@
   <!-- TOAST -->
   <div id="toast" class="toast hidden"></div>
 
-  <!-- API SETUP MODAL -->
-  <div id="apiModal" class="modal-bg hidden">
-    <div class="modal-box">
-      <h3 style="margin:0 0 8px;">Connect Backend Server</h3>
-      <p style="font-size:12px;color:var(--muted);margin:0 0 12px;">
-        Paste your deployed Google Apps Script Web App URL for this site.
-      </p>
-      <div class="field">
-        <label>Apps Script Web App URL</label>
-        <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
-      </div>
-      <div class="grid-2">
-        <button class="btn btn-outline" onclick="closeApiModal()">Cancel</button>
-        <button class="btn btn-primary" onclick="saveApiUrl()">Save & Reload</button>
-      </div>
-    </div>
-  </div>
-
   <!-- ================= LOGIN SCREEN ================= -->
   <div id="loginScreen" class="center-wrap">
     <div class="auth-card">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
-        <div class="brand">
-          <div class="brand-badge">FI</div>
-          <div>
-            <div style="font-size:19px;font-weight:900;color:var(--navy);">Field Incharge</div>
-            <div id="loginCompanyName" style="font-size:12px;color:var(--muted);">Site Manpower & DPR System</div>
-          </div>
+      <div class="brand" style="margin-bottom:20px;">
+        <div class="brand-badge">FI</div>
+        <div>
+          <div style="font-size:20px;font-weight:900;color:var(--navy);">Field Incharge</div>
+          <div id="loginCompanyName" style="font-size:12px;color:var(--muted);">Site Manpower &amp; DPR System</div>
         </div>
-        <button class="btn btn-outline btn-sm" onclick="openApiModal()" title="Server URL">⚙</button>
-      </div>
-
-      <div id="apiMissingBanner" class="warn-banner hidden">
-        Backend URL not configured yet. Tap ⚙ above to paste your Google Apps Script Web App URL.
       </div>
 
       <div class="field">
-        <label>Username</label>
-        <input id="loginUser" list="userOptions" placeholder="Select or type username" autocomplete="username" />
-        <datalist id="userOptions"></datalist>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <label for="loginUser" style="margin:0;">Username</label>
+          <button type="button" onclick="bootstrapApp()" style="background:none;border:none;color:var(--blue);font-size:11.5px;font-weight:700;cursor:pointer;padding:0;">↻ Reload List</button>
+        </div>
+        <select id="loginUser">
+          <option value="">Loading users...</option>
+        </select>
       </div>
 
       <div class="field">
-        <label>Passcode (PIN)</label>
-        <input id="loginPass" type="password" inputmode="numeric" placeholder="Enter 4–6 digit PIN" autocomplete="current-password" />
+        <label for="loginPass">Passcode (PIN)</label>
+        <input id="loginPass" type="password" inputmode="numeric" placeholder="Enter 4–6 digit PIN" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()" />
       </div>
 
       <button class="btn btn-primary" onclick="doLogin()">Sign In</button>
@@ -358,7 +310,7 @@
         <div class="card">
           <div class="card-title">
             <span>Daily Worker Check-In</span>
-            <input type="date" id="ciDate" style="padding:5px 8px;border:1px solid var(--border);border-radius:7px;font-size:12px;" onchange="loadSupervisorData()" />
+            <input type="date" id="ciDate" style="padding:5px 8px;border:1px solid var(--border);border-radius:7px;font-size:12px;" onchange="syncReportDateAndLoad(this.value)" />
           </div>
 
           <div class="grid-2">
@@ -414,14 +366,8 @@
           </div>
 
           <div class="grid-2">
-            <div class="field">
-              <label>Area *</label>
-              <select id="coArea"></select>
-            </div>
-            <div class="field">
-              <label>Department *</label>
-              <select id="coDept"></select>
-            </div>
+            <div class="field"><label>Area *</label><select id="coArea"></select></div>
+            <div class="field"><label>Department *</label><select id="coDept"></select></div>
           </div>
 
           <div class="grid-2">
@@ -435,10 +381,7 @@
                 <option value="Housekeeping">Housekeeping</option>
               </select>
             </div>
-            <div class="field">
-              <label>Tag No.</label>
-              <input type="text" id="coTag" placeholder="e.g. T-104 (optional)" />
-            </div>
+            <div class="field"><label>Tag No.</label><input type="text" id="coTag" placeholder="e.g. T-104 (optional)" /></div>
           </div>
 
           <div class="field">
@@ -470,10 +413,7 @@
           </div>
 
           <div class="grid-2">
-            <div class="field">
-              <label>Client Engineer Name *</label>
-              <input type="text" id="coEngName" placeholder="Full name of engineer" />
-            </div>
+            <div class="field"><label>Client Engineer Name *</label><input type="text" id="coEngName" placeholder="Full name of engineer" /></div>
             <div class="field">
               <label>Shift *</label>
               <select id="coShift" onchange="updateLiveCalc()">
@@ -484,45 +424,21 @@
           </div>
 
           <div class="grid-2">
-            <div class="field">
-              <label>Start Time *</label>
-              <input type="time" id="coStart" value="08:00" onchange="updateLiveCalc()" />
-            </div>
-            <div class="field">
-              <label>End Time *</label>
-              <input type="time" id="coEnd" value="17:00" onchange="updateLiveCalc()" />
-            </div>
+            <div class="field"><label>Start Time *</label><input type="time" id="coStart" value="08:00" onchange="updateLiveCalc()" /></div>
+            <div class="field"><label>End Time *</label><input type="time" id="coEnd" value="17:00" onchange="updateLiveCalc()" /></div>
           </div>
 
           <div class="grid-2">
-            <div class="field">
-              <label>Scaffolders *</label>
-              <input type="number" id="coScaffCount" min="0" value="0" />
-            </div>
-            <div class="field">
-              <label>Helpers *</label>
-              <input type="number" id="coHelpCount" min="0" value="0" />
-            </div>
+            <div class="field"><label>Scaffolders *</label><input type="number" id="coScaffCount" min="0" value="0" /></div>
+            <div class="field"><label>Helpers *</label><input type="number" id="coHelpCount" min="0" value="0" /></div>
           </div>
 
           <div id="dimSection">
             <div class="grid-4">
-              <div class="field">
-                <label>L (m) *</label>
-                <input type="number" step="0.01" min="0" id="coL" placeholder="0" oninput="updateLiveCalc()" />
-              </div>
-              <div class="field">
-                <label>W (m) *</label>
-                <input type="number" step="0.01" min="0" id="coW" placeholder="0" oninput="updateLiveCalc()" />
-              </div>
-              <div class="field">
-                <label>H (m) *</label>
-                <input type="number" step="0.01" min="0" id="coH" placeholder="0" oninput="updateLiveCalc()" />
-              </div>
-              <div class="field">
-                <label>Nos *</label>
-                <input type="number" step="1" min="1" id="coNos" value="1" oninput="updateLiveCalc()" />
-              </div>
+              <div class="field"><label>L (m) *</label><input type="number" step="0.01" min="0" id="coL" placeholder="0" oninput="updateLiveCalc()" /></div>
+              <div class="field"><label>W (m) *</label><input type="number" step="0.01" min="0" id="coW" placeholder="0" oninput="updateLiveCalc()" /></div>
+              <div class="field"><label>H (m) *</label><input type="number" step="0.01" min="0" id="coH" placeholder="0" oninput="updateLiveCalc()" /></div>
+              <div class="field"><label>Nos *</label><input type="number" step="1" min="1" id="coNos" value="1" oninput="updateLiveCalc()" /></div>
             </div>
           </div>
 
@@ -550,19 +466,39 @@
         </div>
       </section>
 
-      <!-- ===== SUPERVISOR TAB 3: DAILY CERTIFICATION ===== -->
+      <!-- ===== TAB 3: DAILY CERTIFICATION & OLD REPORT DOWNLOAD ===== -->
       <section id="view-report" class="view hidden">
         <div class="card">
-          <div class="card-title"><span>Daily Certification Export</span></div>
+          <div class="card-title">
+            <span>Daily Certification &amp; Old Reports</span>
+            <span id="repSummaryBadge" class="pill pill-blue">0 Jobs • 0 Workers</span>
+          </div>
+
+          <div class="field">
+            <label for="repDate">Select Report Date (Today or Any Old Date)</label>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input type="date" id="repDate" style="flex:1;" onchange="loadReportByDate()" />
+              <button class="btn btn-primary btn-sm" style="padding:10px 12px;" onclick="loadReportByDate()">Load</button>
+              <button class="btn btn-outline btn-sm" style="padding:10px 10px;" onclick="resetReportToday()">Today</button>
+            </div>
+          </div>
+
+          <div id="repSupWrap" class="field hidden">
+            <label for="repSupFilter">Filter Supervisor (Admin)</label>
+            <select id="repSupFilter" onchange="renderCertificationPreview()">
+              <option value="">All Supervisors</option>
+            </select>
+          </div>
+
           <div class="grid-2" style="margin-bottom:10px;">
-            <button class="btn btn-primary" onclick="downloadCertPDF()">📄 Download PDF</button>
+            <button class="btn btn-primary" onclick="downloadCertPDF()">📄 Download Full PDF</button>
             <button class="btn btn-accent" onclick="downloadCertJPG()">🖼 Download JPG</button>
           </div>
           <button class="btn btn-green" onclick="shareWhatsApp()">💬 Share Summary on WhatsApp</button>
         </div>
 
         <div class="card">
-          <div class="card-title"><span>A4 Landscape Preview</span></div>
+          <div class="card-title"><span>A4 Landscape Preview (DPR + Manpower &amp; Overtime Sheet)</span></div>
           <div class="table-wrap">
             <div id="certPrintArea" class="cert-sheet">
               <div class="cert-header">
@@ -571,17 +507,18 @@
                   <div id="certSite" style="font-size:11px;color:#475569;">Site Name | Client</div>
                 </div>
                 <div style="text-align:right;">
-                  <div style="font-size:16px;font-weight:900;letter-spacing:1px;">DAILY CERTIFICATION</div>
+                  <div style="font-size:15px;font-weight:900;letter-spacing:0.8px;">DAILY CERTIFICATION &amp; MANPOWER REPORT</div>
                   <div id="certMeta" style="font-size:11px;color:#334155;">Date: - | Supervisor: -</div>
                 </div>
               </div>
 
-              <table style="border:1px solid #94a3b8;">
+              <div class="cert-sec-title">1. Work Execution &amp; DPR Details</div>
+              <table class="cert-table">
                 <thead>
                   <tr>
                     <th>SL</th><th>Area</th><th>Dept</th><th>Job</th><th>Tag</th>
-                    <th>Work Location</th><th>Type/Elev</th><th>Time (Hrs)</th>
-                    <th>S/H</th><th>L×W×H×Nos</th><th>Vol (m³)</th><th>Eng. Name</th>
+                    <th>Work Location</th><th>Type / Elev</th><th>Shift &amp; Time</th>
+                    <th>S/H</th><th>L×W×H×Nos</th><th>Vol (m³)</th><th>Client Eng</th>
                   </tr>
                 </thead>
                 <tbody id="certTableBody"></tbody>
@@ -592,6 +529,17 @@
                     <td></td>
                   </tr>
                 </tfoot>
+              </table>
+
+              <div class="cert-sec-title">2. Manpower Deployment &amp; Manual Overtime Sheet (<span id="certManpowerCount">0</span> Workers)</div>
+              <table class="cert-table">
+                <thead>
+                  <tr>
+                    <th>SL</th><th>Emp ID</th><th>Worker Name</th><th>Designation</th>
+                    <th>Area</th><th>Dept</th><th>Supervisor</th><th style="width:110px;">Overtime (Hrs)</th>
+                  </tr>
+                </thead>
+                <tbody id="certManpowerBody"></tbody>
               </table>
 
               <div class="cert-sigs">
@@ -607,9 +555,12 @@
       <!-- ===== ADMIN TAB 1: LIVE OVERVIEW ===== -->
       <section id="view-admin-dash" class="view hidden">
         <div class="card" style="padding:12px 16px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
             <strong style="font-size:14px;">Live Site Overview</strong>
-            <input type="date" id="admDate" style="padding:6px 9px;border:1px solid var(--border);border-radius:8px;font-size:12.5px;" onchange="loadAdminDashboard()" />
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input type="date" id="admDate" style="padding:6px 9px;border:1px solid var(--border);border-radius:8px;font-size:12.5px;" onchange="loadAdminDashboard()" />
+              <button class="btn btn-primary btn-sm" onclick="openDailyCertFromAdmin()">📄 Daily Cert PDF</button>
+            </div>
           </div>
         </div>
 
@@ -650,20 +601,11 @@
         <div class="card">
           <div class="card-title"><span>Monthly Billing &amp; DPR Export</span></div>
           <div class="grid-2">
-            <div class="field">
-              <label>From Date</label>
-              <input type="date" id="billFrom" />
-            </div>
-            <div class="field">
-              <label>To Date</label>
-              <input type="date" id="billTo" />
-            </div>
+            <div class="field"><label>From Date</label><input type="date" id="billFrom" /></div>
+            <div class="field"><label>To Date</label><input type="date" id="billTo" /></div>
           </div>
           <div class="grid-2">
-            <div class="field">
-              <label>Filter Area</label>
-              <select id="billArea"></select>
-            </div>
+            <div class="field"><label>Filter Area</label><select id="billArea"></select></div>
             <div class="field">
               <label>Filter Job Type</label>
               <select id="billJob">
@@ -834,7 +776,6 @@
       </section>
     </main>
 
-    <!-- BOTTOM NAVIGATION (DYNAMICALLY BUILT BY ROLE) -->
     <nav id="bottomNav" class="bottom-nav"></nav>
   </div>
 
@@ -846,7 +787,7 @@ const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwwGBvuSGdTttkX
 
 const STATE = {
   apiUrl: '',
-  session: null, // { username, passcode, fullName, role, phone }
+  session: null,
   config: {},
   today: '',
   areas: [],
@@ -868,15 +809,13 @@ const STATE = {
 window.addEventListener('DOMContentLoaded', () => {
   const params = new URLSearchParams(window.location.search);
   const paramApi = params.get('api');
-  if (paramApi) localStorage.setItem('fi_api_url', paramApi.trim());
-
-  const savedApi = localStorage.getItem('fi_api_url');
-  STATE.apiUrl = (savedApi && savedApi.startsWith('http'))
-    ? savedApi
+  STATE.apiUrl = (paramApi && paramApi.startsWith('https://script.google.com/'))
+    ? paramApi.trim()
     : (DEFAULT_API_URL.startsWith('http') ? DEFAULT_API_URL : '');
 
   if (!STATE.apiUrl) {
-    document.getElementById('apiMissingBanner').classList.remove('hidden');
+    document.getElementById('loginUser').innerHTML = '<option value="">Service not linked yet</option>';
+    toast('Configure DEFAULT_API_URL in index.html before publishing.', true);
     return;
   }
 
@@ -884,10 +823,7 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 async function apiCall(payload, loaderMsg) {
-  if (!STATE.apiUrl) {
-    toast('Server URL not configured. Tap ⚙ to set it.', true);
-    throw new Error('Missing API URL');
-  }
+  if (!STATE.apiUrl) throw new Error('App server URL is not configured.');
   showLoader(loaderMsg || 'Syncing...');
   try {
     const res = await fetch(STATE.apiUrl, {
@@ -899,7 +835,7 @@ async function apiCall(payload, loaderMsg) {
     const text = await res.text();
     let data;
     try { data = JSON.parse(text); }
-    catch (e) { throw new Error('Invalid server response. Check Web App access is set to "Anyone".'); }
+    catch (e) { throw new Error('Connection failed. Ensure Web App access is set to "Anyone".'); }
 
     if (data && data.expired) {
       showLockScreen(data.message, data.supportPhone);
@@ -907,7 +843,7 @@ async function apiCall(payload, loaderMsg) {
     }
     return data;
   } catch (err) {
-    toast(err.message || 'Network error. Please retry.', true);
+    toast(err.message || 'Network error. Tap Reload List to retry.', true);
     throw err;
   } finally {
     hideLoader();
@@ -915,9 +851,15 @@ async function apiCall(payload, loaderMsg) {
 }
 
 async function bootstrapApp() {
+  const sel = document.getElementById('loginUser');
+  sel.innerHTML = '<option value="">Loading users...</option>';
   try {
     const data = await apiCall({ action: 'bootstrap' }, 'Connecting to Field Incharge...');
-    if (!data || !data.ok) return;
+    if (!data || !data.ok) {
+      sel.innerHTML = '<option value="">Unable to load users — tap Reload</option>';
+      if (data && data.message) toast(data.message, true);
+      return;
+    }
 
     STATE.config = data.config || {};
     STATE.today = data.today || new Date().toISOString().slice(0, 10);
@@ -927,22 +869,32 @@ async function bootstrapApp() {
     document.getElementById('loginCompanyName').textContent = STATE.config.companyName || 'Site Manpower & DPR';
     document.getElementById('loginSiteLabel').textContent = STATE.config.siteName || 'Enterprise Edition';
 
-    const dl = document.getElementById('userOptions');
-    dl.innerHTML = (data.users || []).map(u => `<option value="${esc(u.username)}">${esc(u.fullName)} (${esc(u.role)})</option>`).join('');
+    const users = data.users || [];
+    if (users.length === 0) {
+      sel.innerHTML = '<option value="">No active users found</option>';
+    } else {
+      sel.innerHTML = '<option value="">-- Select Username --</option>' +
+        users.map(u => `<option value="${esc(u.username)}">${esc(u.fullName)} (${esc(u.role)})</option>`).join('');
+    }
 
-    // Auto-restore saved session
     const savedSess = localStorage.getItem('fi_session');
     if (savedSess) {
       try {
         const s = JSON.parse(savedSess);
         if (s.username && s.passcode) {
-          document.getElementById('loginUser').value = s.username;
+          sel.value = s.username;
           document.getElementById('loginPass').value = s.passcode;
-          await doLogin(true);
+          if (sel.value === s.username) {
+            await doLogin(true);
+          } else {
+            localStorage.removeItem('fi_session');
+          }
         }
       } catch (e) { localStorage.removeItem('fi_session'); }
     }
-  } catch (e) {}
+  } catch (e) {
+    sel.innerHTML = '<option value="">Connection error — tap Reload</option>';
+  }
 }
 
 // ============================================================================
@@ -953,7 +905,7 @@ async function doLogin(isAuto) {
   const username = document.getElementById('loginUser').value.trim();
   const passcode = document.getElementById('loginPass').value.trim();
   if (!username || !passcode) {
-    if (!isAuto) toast('Enter Username and Passcode.', true);
+    if (!isAuto) toast('Select Username and enter Passcode.', true);
     return;
   }
 
@@ -984,7 +936,6 @@ function enterApp() {
 
   document.getElementById('topSub').textContent = `${STATE.session.fullName} • ${STATE.config.companyName || ''}`;
 
-  // Grace / Expiry banner for Admins
   const gb = document.getElementById('graceBanner');
   if (STATE.config.subscriptionStatus === 'GRACE' || STATE.config.subscriptionStatus === 'EXPIRED') {
     gb.classList.remove('hidden');
@@ -993,20 +944,19 @@ function enterApp() {
     gb.classList.add('hidden');
   }
 
-  // Initialize date pickers
   document.getElementById('ciDate').value = STATE.today;
+  document.getElementById('repDate').value = STATE.today;
   document.getElementById('admDate').value = STATE.today;
   document.getElementById('billFrom').value = STATE.today.slice(0, 8) + '01';
   document.getElementById('billTo').value = STATE.today;
 
+  document.getElementById('repSupWrap').classList.toggle('hidden', STATE.session.role !== 'ADMIN');
+
   populateDropdowns();
   buildBottomNav();
 
-  if (STATE.session.role === 'ADMIN') {
-    switchView('view-admin-dash');
-  } else {
-    switchView('view-checkin');
-  }
+  if (STATE.session.role === 'ADMIN') switchView('view-admin-dash');
+  else switchView('view-checkin');
 }
 
 function buildBottomNav() {
@@ -1015,8 +965,8 @@ function buildBottomNav() {
     ? [
         { id: 'view-admin-dash', label: 'Overview' },
         { id: 'view-admin-billing', label: 'Billing' },
+        { id: 'view-report', label: 'Daily Cert' },
         { id: 'view-admin-masters', label: 'Masters' },
-        { id: 'view-checkin', label: 'Site Entry' },
         { id: 'view-admin-config', label: 'Plan' }
       ]
     : [
@@ -1049,6 +999,13 @@ function switchView(viewId) {
   } else if (viewId === 'view-admin-masters' || viewId === 'view-admin-config') {
     loadMasters();
   }
+}
+
+function openDailyCertFromAdmin() {
+  const d = document.getElementById('admDate').value || STATE.today;
+  document.getElementById('ciDate').value = d;
+  document.getElementById('repDate').value = d;
+  switchView('view-report');
 }
 
 function refreshCurrentView() {
@@ -1100,11 +1057,34 @@ function populateDropdowns() {
 }
 
 // ============================================================================
-// SUPERVISOR: CHECK-IN & CHECK-OUT
+// SUPERVISOR: CHECK-IN, CHECK-OUT & HISTORICAL REPORT LOADING
 // ============================================================================
 
-async function loadSupervisorData() {
-  const date = document.getElementById('ciDate').value || STATE.today;
+function syncReportDateAndLoad(val) {
+  const d = val || STATE.today;
+  document.getElementById('ciDate').value = d;
+  document.getElementById('repDate').value = d;
+  loadSupervisorData(d);
+}
+
+function loadReportByDate() {
+  const d = document.getElementById('repDate').value;
+  if (!d) return toast('Please select a date first.', true);
+  document.getElementById('ciDate').value = d;
+  loadSupervisorData(d);
+}
+
+function resetReportToday() {
+  syncReportDateAndLoad(STATE.today);
+}
+
+async function loadSupervisorData(overrideDate) {
+  const date = overrideDate || (STATE.activeView === 'view-report'
+    ? document.getElementById('repDate').value
+    : document.getElementById('ciDate').value) || STATE.today;
+
+  document.getElementById('ciDate').value = date;
+  document.getElementById('repDate').value = date;
   document.getElementById('coDateBadge').textContent = date;
 
   try {
@@ -1113,9 +1093,8 @@ async function loadSupervisorData() {
       username: STATE.session.username,
       passcode: STATE.session.passcode,
       date
-    }, 'Loading site data...');
+    }, 'Loading report for ' + date + '...');
     if (!data || !data.ok) return;
-
     applySupervisorState(data);
   } catch (e) {}
 }
@@ -1128,6 +1107,7 @@ function applySupervisorState(data) {
   if (data.areas) STATE.areas = data.areas;
   if (data.departments) STATE.departments = data.departments;
   populateDropdowns();
+  populateAdminReportSupervisors();
 
   renderWorkerPicker();
   renderMyCheckIns();
@@ -1135,6 +1115,47 @@ function applySupervisorState(data) {
   renderCertificationPreview();
   autofillManpowerFromCheckIn();
   updateLiveCalc();
+}
+
+function populateAdminReportSupervisors() {
+  if (STATE.session.role !== 'ADMIN') return;
+  const sel = document.getElementById('repSupFilter');
+  const prev = sel.value;
+  const supSet = new Set();
+  STATE.myCheckIns.forEach(r => { if (r.supervisor) supSet.add(r.supervisor); });
+  STATE.myCheckOuts.forEach(r => { if (r.supervisor) supSet.add(r.supervisor); });
+  const list = Array.from(supSet).sort();
+
+  sel.innerHTML = '<option value="">All Supervisors (' + list.length + ')</option>' +
+    list.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  if (prev && list.includes(prev)) sel.value = prev;
+}
+
+function getFilteredReportData() {
+  const supFilter = (STATE.session.role === 'ADMIN')
+    ? (document.getElementById('repSupFilter').value || '')
+    : '';
+
+  const checkOuts = supFilter
+    ? STATE.myCheckOuts.filter(r => r.supervisor === supFilter)
+    : STATE.myCheckOuts.slice();
+
+  const checkIns = supFilter
+    ? STATE.myCheckIns.filter(r => r.supervisor === supFilter)
+    : STATE.myCheckIns.slice();
+
+  // Sort manpower cleanly by Area, Designation, Name
+  checkIns.sort((a, b) =>
+    (a.area || '').localeCompare(b.area || '') ||
+    (a.designation || '').localeCompare(b.designation || '') ||
+    (a.name || '').localeCompare(b.name || '')
+  );
+
+  const supervisorLabel = (STATE.session.role === 'ADMIN')
+    ? (supFilter || 'All Supervisors')
+    : STATE.session.fullName;
+
+  return { checkOuts, checkIns, supervisorLabel };
 }
 
 function renderWorkerPicker() {
@@ -1158,7 +1179,7 @@ function renderWorkerPicker() {
     const isSel = STATE.selectedEmpCodes.has(w.empCode);
     const cls = taken ? 'worker-row disabled' : (isSel ? 'worker-row selected' : 'worker-row');
     return `
-      <div class="${cls}" onclick="${taken ? '' : `toggleWorker('${esc(w.empCode)}')`}">
+      <div class="${cls}" onclick="${taken ? '' : `toggleWorker('${escAttr(w.empCode)}')`}">
         <div>
           <div class="w-name">${esc(w.name)}</div>
           <div class="w-meta">${esc(w.empCode)} ${w.oracleId ? '• ' + esc(w.oracleId) : ''} • ${esc(w.designation)}</div>
@@ -1232,13 +1253,13 @@ function renderMyCheckIns() {
       <td><strong>${esc(r.name)}</strong><div style="font-size:10.5px;color:var(--muted);">${esc(r.empCode)}</div></td>
       <td>${esc(r.designation)}</td>
       <td>${esc(r.area)}<div style="font-size:10px;color:var(--muted);">${esc(r.department)}</div></td>
-      <td><button class="btn btn-red btn-sm" onclick="deleteCheckIn('${esc(r.entryId)}')">✕</button></td>
+      <td><button class="btn btn-red btn-sm" onclick="deleteCheckIn('${escAttr(r.entryId)}')">✕</button></td>
     </tr>
   `).join('');
 }
 
 async function deleteCheckIn(entryId) {
-  if (!confirm('Remove this worker from today\'s Check-In?')) return;
+  if (!confirm('Remove this worker from Check-In?')) return;
   const date = document.getElementById('ciDate').value || STATE.today;
   try {
     const data = await apiCall({
@@ -1350,7 +1371,6 @@ async function submitCheckOut() {
     }, 'Saving DPR Entry...');
     if (!data || !data.ok) return toast(data ? data.message : 'Save failed.', true);
 
-    // Clear dimension inputs for next job
     ['coTag', 'coLocation', 'coL', 'coW', 'coH'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('coNos').value = '1';
     applySupervisorState(data);
@@ -1365,7 +1385,7 @@ function renderMyCheckOuts() {
   document.getElementById('myCoVol').textContent = totalVol.toFixed(2) + ' m³';
 
   if (STATE.myCheckOuts.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No DPR entries submitted yet today.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No DPR entries submitted for this date.</td></tr>';
     return;
   }
 
@@ -1375,7 +1395,7 @@ function renderMyCheckOuts() {
       <td><strong>${esc(r.area)}</strong><div style="font-size:10.5px;color:var(--muted);">${esc(r.workLocation)}</div></td>
       <td>${esc(r.jobType)}<div style="font-size:10px;color:var(--muted);">${esc(r.startTime)}–${esc(r.endTime)}</div></td>
       <td><strong>${Number(r.volume).toFixed(2)}</strong></td>
-      <td><button class="btn btn-red btn-sm" onclick="deleteCheckOut('${esc(r.entryId)}')">✕</button></td>
+      <td><button class="btn btn-red btn-sm" onclick="deleteCheckOut('${escAttr(r.entryId)}')">✕</button></td>
     </tr>
   `).join('');
 }
@@ -1397,23 +1417,29 @@ async function deleteCheckOut(entryId) {
 }
 
 // ============================================================================
-// DAILY CERTIFICATION REPORT (PDF, JPG & WHATSAPP)
+// DAILY CERTIFICATION REPORT (DPR + FULL MANPOWER & OVERTIME SHEET)
 // ============================================================================
 
 function renderCertificationPreview() {
-  const date = document.getElementById('ciDate').value || STATE.today;
+  const date = document.getElementById('repDate').value || STATE.today;
+  const { checkOuts, checkIns, supervisorLabel } = getFilteredReportData();
+
+  const totalVol = checkOuts.reduce((a, b) => a + (Number(b.volume) || 0), 0);
+  document.getElementById('repSummaryBadge').textContent =
+    `${checkOuts.length} Jobs • ${checkIns.length} Workers • ${totalVol.toFixed(1)} m³`;
+
   document.getElementById('certCompany').textContent = (STATE.config.companyName || 'FIELD INCHARGE').toUpperCase();
-  document.getElementById('certSite').textContent = `${STATE.config.siteName || ''} ${STATE.config.clientName ? '| Client: ' + STATE.config.clientName : ''}`;
-  document.getElementById('certMeta').textContent = `Date: ${date} | Supervisor: ${STATE.session.fullName}`;
+  document.getElementById('certSite').textContent =
+    `Site: ${STATE.config.siteName || '-'}${STATE.config.clientName ? '  |  Client: ' + STATE.config.clientName : ''}`;
+  document.getElementById('certMeta').textContent =
+    `Date: ${date}  |  Supervisor: ${supervisorLabel}  |  Manpower: ${checkIns.length}`;
 
+  // Section 1: DPR Table
   const tbody = document.getElementById('certTableBody');
-  let totalVol = 0;
-
-  if (STATE.myCheckOuts.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;color:#64748b;padding:14px;">No DPR entries for this date.</td></tr>';
+  if (checkOuts.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;color:#64748b;padding:12px;">No DPR work entries recorded for ' + esc(date) + '.</td></tr>';
   } else {
-    tbody.innerHTML = STATE.myCheckOuts.map(r => {
-      totalVol += Number(r.volume) || 0;
+    tbody.innerHTML = checkOuts.map(r => {
       const dims = r.volume > 0 ? `${r.l}×${r.w}×${r.h}×${r.nos}` : '-';
       return `
         <tr>
@@ -1424,7 +1450,7 @@ function renderCertificationPreview() {
           <td>${esc(r.tagNo)}</td>
           <td>${esc(r.workLocation)}</td>
           <td>${esc(r.scaffType)} (${esc(r.elevation)})</td>
-          <td>${esc(r.startTime)}-${esc(r.endTime)} (${r.durationHrs}h)</td>
+          <td>${esc(r.shift)}<br>${esc(r.startTime)}–${esc(r.endTime)} (${r.durationHrs}h)</td>
           <td>${r.scaffolders}S/${r.helpers}H</td>
           <td>${dims}</td>
           <td><strong>${Number(r.volume).toFixed(2)}</strong></td>
@@ -1434,66 +1460,219 @@ function renderCertificationPreview() {
     }).join('');
   }
   document.getElementById('certTotalVol').textContent = totalVol.toFixed(2);
+
+  // Section 2: Manpower & Manual Overtime Table
+  document.getElementById('certManpowerCount').textContent = checkIns.length;
+  const mpBody = document.getElementById('certManpowerBody');
+  if (checkIns.length === 0) {
+    mpBody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:12px;">No manpower check-in recorded for ' + esc(date) + '.</td></tr>';
+  } else {
+    mpBody.innerHTML = checkIns.map((w, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td><strong>${esc(w.empCode)}</strong></td>
+        <td><strong>${esc(w.name)}</strong></td>
+        <td>${esc(w.designation)}</td>
+        <td>${esc(w.area)}</td>
+        <td>${esc(w.department)}</td>
+        <td>${esc(w.supervisor)}</td>
+        <td class="ot-box"></td>
+      </tr>
+    `).join('');
+  }
 }
 
 function downloadCertPDF() {
-  if (STATE.myCheckOuts.length === 0) return toast('No DPR entries to export.', true);
+  const date = document.getElementById('repDate').value || STATE.today;
+  const { checkOuts, checkIns, supervisorLabel } = getFilteredReportData();
+
+  if (checkOuts.length === 0 && checkIns.length === 0) {
+    return toast('No DPR or Manpower records found for ' + date + '.', true);
+  }
+
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-  const date = document.getElementById('ciDate').value || STATE.today;
 
+  let scaffCount = 0, helpCount = 0, supCount = 0;
+  checkIns.forEach(w => {
+    const d = (w.designation || '').toUpperCase();
+    if (d.includes('SCAFFOLDER')) scaffCount++;
+    else if (d.includes('HELPER')) helpCount++;
+    else supCount++;
+  });
+  const totalVol = checkOuts.reduce((a, b) => a + (Number(b.volume) || 0), 0);
+
+  // Header Banner
   doc.setFontSize(14);
   doc.setFont('helvetica', 'bold');
-  doc.text((STATE.config.companyName || 'FIELD INCHARGE').toUpperCase(), 14, 14);
-  doc.setFontSize(14);
-  doc.text('DAILY CERTIFICATION', 283, 14, { align: 'right' });
+  doc.setTextColor(15, 23, 42);
+  doc.text((STATE.config.companyName || 'FIELD INCHARGE').toUpperCase(), 10, 12);
+  doc.setFontSize(13);
+  doc.text('DAILY CERTIFICATION & MANPOWER REPORT', 287, 12, { align: 'right' });
 
-  doc.setFontSize(9.5);
+  doc.setFontSize(9);
   doc.setFont('helvetica', 'normal');
-  doc.text(`Site: ${STATE.config.siteName || '-'}   |   Client: ${STATE.config.clientName || '-'}`, 14, 20);
-  doc.text(`Date: ${date}   |   Supervisor: ${STATE.session.fullName}`, 283, 20, { align: 'right' });
+  doc.setTextColor(51, 65, 85);
+  doc.text(`Site: ${STATE.config.siteName || '-'}   |   Client: ${STATE.config.clientName || '-'}`, 10, 17.5);
+  doc.text(`Date: ${date}   |   Supervisor: ${supervisorLabel}`, 287, 17.5, { align: 'right' });
 
-  let totalVol = 0;
-  const rows = STATE.myCheckOuts.map(r => {
-    totalVol += Number(r.volume) || 0;
-    return [
-      r.slNo, r.area, r.department, r.jobType, r.tagNo, r.workLocation,
-      `${r.scaffType}\n${r.elevation}`, `${r.startTime}-${r.endTime}\n(${r.durationHrs}h)`,
-      `${r.scaffolders}S/${r.helpers}H`,
-      r.volume > 0 ? `${r.l}x${r.w}x${r.h}x${r.nos}` : '-',
-      Number(r.volume).toFixed(2), r.clientEngName
-    ];
-  });
-  rows.push(['', '', '', '', '', '', '', '', '', 'TOTAL (m³)', totalVol.toFixed(2), '']);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(15, 23, 42);
+  doc.text(
+    `Summary:  Total Jobs: ${checkOuts.length}   |   Total Volume: ${totalVol.toFixed(2)} m3   |   Checked-In Manpower: ${checkIns.length} (${scaffCount} Scaffolder, ${helpCount} Helper, ${supCount} Sup/Other)`,
+    10, 23
+  );
+  doc.setDrawColor(15, 23, 42);
+  doc.setLineWidth(0.5);
+  doc.line(10, 25, 287, 25);
+
+  // SECTION 1: WORK EXECUTION / DPR TABLE
+  doc.setFontSize(9.5);
+  doc.setFont('helvetica', 'bold');
+  doc.text('1. WORK EXECUTION & DPR DETAILS', 10, 30.5);
+
+  const dprRows = checkOuts.length > 0
+    ? checkOuts.map(r => [
+        r.slNo,
+        r.area,
+        r.department,
+        r.jobType,
+        r.tagNo || '-',
+        r.workLocation,
+        `${r.scaffType}\n(${r.elevation})`,
+        `${r.shift}\n${r.startTime}-${r.endTime} (${r.durationHrs}h)`,
+        `${r.scaffolders}S / ${r.helpers}H`,
+        r.volume > 0 ? `${r.l}x${r.w}x${r.h}x${r.nos}` : '-',
+        Number(r.volume).toFixed(2),
+        r.clientEngName,
+        r.supervisor
+      ])
+    : [['-', 'No DPR work entries recorded for this date.', '', '', '', '', '', '', '', '', '0.00', '', '']];
+
+  dprRows.push([
+    '', '', '', '', '', '', '', '', '', 'TOTAL (m3)', totalVol.toFixed(2), '', ''
+  ]);
 
   doc.autoTable({
-    startY: 25,
-    head: [['SL', 'Area', 'Dept', 'Job', 'Tag', 'Work Location', 'Type/Elev', 'Timing', 'Manp', 'L×W×H×Nos', 'Vol', 'Client Eng']],
-    body: rows,
+    startY: 32.5,
+    margin: { left: 10, right: 10 },
+    head: [['SL', 'Area', 'Dept', 'Job Type', 'Tag', 'Work Location', 'Type / Elev', 'Shift & Time', 'Manp', 'L x W x H x Nos', 'Vol', 'Client Eng', 'Supervisor']],
+    body: dprRows,
     theme: 'grid',
-    styles: { fontSize: 8, cellPadding: 2 },
-    headStyles: { fillColor: [15, 23, 42] }
+    styles: { fontSize: 7.4, cellPadding: 1.8, lineColor: [148, 163, 184], lineWidth: 0.2, valign: 'middle' },
+    headStyles: { fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold', fontSize: 7.4 },
+    didParseCell: function(hook) {
+      if (hook.section === 'body' && hook.row.index === dprRows.length - 1) {
+        hook.cell.styles.fontStyle = 'bold';
+        hook.cell.styles.fillColor = [241, 245, 249];
+      }
+    }
   });
 
-  const y = Math.min(doc.lastAutoTable.finalY + 22, 192);
-  doc.setFontSize(9);
-  doc.line(18, y, 80, y); doc.text('Contractor Supervisor', 49, y + 5, { align: 'center' });
-  doc.line(115, y, 180, y); doc.text('Site Incharge', 147.5, y + 5, { align: 'center' });
-  doc.line(212, y, 280, y); doc.text('Client Engineer Sign & Stamp', 246, y + 5, { align: 'center' });
+  // SECTION 2: MANPOWER DEPLOYMENT & MANUAL OVERTIME SHEET
+  let mpStartY = doc.lastAutoTable.finalY + 8;
+  if (mpStartY > 170) {
+    doc.addPage();
+    mpStartY = 14;
+  }
 
-  doc.save(`DAILY_CERTIFICATION_${STATE.session.username}_${date}.pdf`);
-  toast('Daily Certification PDF downloaded.');
+  doc.setFontSize(9.5);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(15, 23, 42);
+  doc.text(`2. MANPOWER DEPLOYMENT & MANUAL OVERTIME ENTRY (${checkIns.length} WORKERS)`, 10, mpStartY);
+
+  const mpRows = checkIns.length > 0
+    ? checkIns.map((w, idx) => [
+        idx + 1,
+        w.empCode,
+        w.name,
+        w.designation,
+        w.area,
+        w.department,
+        w.supervisor,
+        '' // Intentionally blank cell for manual overtime entry
+      ])
+    : [['-', '-', 'No manpower check-in recorded for this date.', '-', '-', '-', '-', '']];
+
+  doc.autoTable({
+    startY: mpStartY + 2,
+    margin: { left: 10, right: 10 },
+    head: [['SL', 'Emp ID', 'Worker Name', 'Designation', 'Area', 'Department', 'Supervisor', 'Overtime (Hrs)']],
+    body: mpRows,
+    theme: 'grid',
+    styles: {
+      fontSize: 8.2,
+      cellPadding: 2.2,
+      minCellHeight: 8.5,
+      valign: 'middle',
+      lineColor: [100, 116, 139],
+      lineWidth: 0.25
+    },
+    headStyles: { fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold', minCellHeight: 7.5 },
+    columnStyles: {
+      0: { cellWidth: 10, halign: 'center' },
+      1: { cellWidth: 30, fontStyle: 'bold' },
+      2: { cellWidth: 55, fontStyle: 'bold' },
+      3: { cellWidth: 34 },
+      4: { cellWidth: 38 },
+      5: { cellWidth: 30 },
+      6: { cellWidth: 42 },
+      7: { cellWidth: 38 }
+    }
+  });
+
+  // Signature Block (Safe Page-Break Protection)
+  let sigY = doc.lastAutoTable.finalY + 20;
+  if (sigY > 190) {
+    doc.addPage();
+    sigY = 34;
+  }
+
+  doc.setDrawColor(51, 65, 85);
+  doc.setLineWidth(0.35);
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(15, 23, 42);
+
+  doc.line(16, sigY, 82, sigY);
+  doc.text('Contractor Supervisor', 49, sigY + 5, { align: 'center' });
+
+  doc.line(115, sigY, 182, sigY);
+  doc.text('Site Incharge', 148.5, sigY + 5, { align: 'center' });
+
+  doc.line(214, sigY, 281, sigY);
+  doc.text('Client Engineer Sign & Stamp', 247.5, sigY + 5, { align: 'center' });
+
+  // Page Numbers & Brand Footer
+  const pageCount = doc.internal.getNumberOfPages();
+  for (let p = 1; p <= pageCount; p++) {
+    doc.setPage(p);
+    doc.setFontSize(7.5);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(100, 116, 139);
+    doc.text(`Generated by Field Incharge  |  Report Date: ${date}`, 10, 204);
+    doc.text(`Page ${p} of ${pageCount}`, 287, 204, { align: 'right' });
+  }
+
+  const fileTag = supervisorLabel.replace(/[^A-Za-z0-9]+/g, '_');
+  doc.save(`FIELD_INCHARGE_DAILY_CERT_${fileTag}_${date}.pdf`);
+  toast('Full Daily Certification PDF downloaded.');
 }
 
 async function downloadCertJPG() {
-  if (STATE.myCheckOuts.length === 0) return toast('No DPR entries to export.', true);
+  const date = document.getElementById('repDate').value || STATE.today;
+  const { checkOuts, checkIns, supervisorLabel } = getFilteredReportData();
+  if (checkOuts.length === 0 && checkIns.length === 0) {
+    return toast('No DPR or Manpower records found for ' + date + '.', true);
+  }
+
   showLoader('Generating JPG...');
   try {
     const el = document.getElementById('certPrintArea');
     const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff' });
     const link = document.createElement('a');
-    const date = document.getElementById('ciDate').value || STATE.today;
-    link.download = `DAILY_CERTIFICATION_${STATE.session.username}_${date}.jpg`;
+    const fileTag = supervisorLabel.replace(/[^A-Za-z0-9]+/g, '_');
+    link.download = `FIELD_INCHARGE_DAILY_CERT_${fileTag}_${date}.jpg`;
     link.href = canvas.toDataURL('image/jpeg', 0.94);
     link.click();
     toast('Daily Certification JPG downloaded.');
@@ -1505,18 +1684,20 @@ async function downloadCertJPG() {
 }
 
 function shareWhatsApp() {
-  const date = document.getElementById('ciDate').value || STATE.today;
-  const totalVol = STATE.myCheckOuts.reduce((a, b) => a + (Number(b.volume) || 0), 0);
+  const date = document.getElementById('repDate').value || STATE.today;
+  const { checkOuts, checkIns, supervisorLabel } = getFilteredReportData();
+  const totalVol = checkOuts.reduce((a, b) => a + (Number(b.volume) || 0), 0);
+
   const lines = [
     `*DAILY CERTIFICATION — ${STATE.config.companyName || 'Field Incharge'}*`,
     `Site: ${STATE.config.siteName || '-'}`,
     `Date: ${date}`,
-    `Supervisor: ${STATE.session.fullName}`,
-    `Checked-In Team: ${STATE.myCheckIns.length}`,
-    `Total Jobs: ${STATE.myCheckOuts.length} | Total Volume: *${totalVol.toFixed(2)} m³*`,
+    `Supervisor: ${supervisorLabel}`,
+    `Checked-In Manpower: ${checkIns.length}`,
+    `Total Jobs: ${checkOuts.length} | Total Volume: *${totalVol.toFixed(2)} m³*`,
     `---`
   ];
-  STATE.myCheckOuts.forEach((r, idx) => {
+  checkOuts.forEach((r, idx) => {
     lines.push(`${idx + 1}. [${r.area}] ${r.jobType} - ${r.workLocation} (${r.volume} m³)`);
   });
   window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
@@ -1618,12 +1799,8 @@ function exportBillingExcel() {
     ...Object.entries(b.summary.byJobType)
   ];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sumRows), 'Billing_Summary');
-
-  const coSheet = XLSX.utils.json_to_sheet(b.checkOuts);
-  XLSX.utils.book_append_sheet(wb, coSheet, 'DPR_CheckOut');
-
-  const ciSheet = XLSX.utils.json_to_sheet(b.checkIns);
-  XLSX.utils.book_append_sheet(wb, ciSheet, 'Manpower_CheckIn');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(b.checkOuts), 'DPR_CheckOut');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(b.checkIns), 'Manpower_CheckIn');
 
   XLSX.writeFile(wb, `FieldIncharge_Billing_${b.fromDate}_to_${b.toDate}.xlsx`);
   toast('Excel billing workbook downloaded.');
@@ -1638,7 +1815,7 @@ function exportBillingPDF() {
   doc.setFontSize(13); doc.setFont('helvetica', 'bold');
   doc.text(`${(STATE.config.companyName || 'FIELD INCHARGE').toUpperCase()} — BILLING SUMMARY`, 14, 14);
   doc.setFontSize(9.5); doc.setFont('helvetica', 'normal');
-  doc.text(`Period: ${b.fromDate} to ${b.toDate} | Jobs: ${b.summary.totalJobs} | Man-Days: ${b.summary.totalManDays} | Total Volume: ${b.summary.totalVolume.toFixed(2)} m³`, 14, 20);
+  doc.text(`Period: ${b.fromDate} to ${b.toDate} | Jobs: ${b.summary.totalJobs} | Man-Days: ${b.summary.totalManDays} | Total Volume: ${b.summary.totalVolume.toFixed(2)} m3`, 14, 20);
 
   const rows = b.checkOuts.map(r => [
     r.slNo, r.date, r.area, r.department, r.jobType, r.workLocation,
@@ -1671,7 +1848,6 @@ async function loadMasters() {
       passcode: STATE.session.passcode
     }, 'Loading master records...');
     if (!data || !data.ok) return;
-
     applyMastersState(data);
   } catch (e) {}
 }
@@ -1708,12 +1884,14 @@ function renderAdminWorkers() {
       <td><strong>${esc(w.name)}</strong><div style="font-size:10.5px;color:var(--muted);">${esc(w.empCode)} ${w.oracleId ? '• ' + esc(w.oracleId) : ''}</div></td>
       <td>${esc(w.designation)}</td>
       <td><span class="pill ${w.status === 'ACTIVE' ? 'pill-green' : 'pill-red'}">${esc(w.status)}</span></td>
-      <td><button class="btn btn-outline btn-sm" onclick='fillWorkerForm(${JSON.stringify(w)})'>Edit</button></td>
+      <td><button class="btn btn-outline btn-sm" onclick="fillWorkerByCode('${escAttr(w.empCode)}')">Edit</button></td>
     </tr>
   `).join('');
 }
 
-function fillWorkerForm(w) {
+function fillWorkerByCode(empCode) {
+  const w = STATE.adminMasters.workers.find(x => x.empCode === empCode);
+  if (!w) return;
   document.getElementById('mEmpCode').value = w.empCode;
   document.getElementById('mOracleId').value = w.oracleId;
   document.getElementById('mWName').value = w.name;
@@ -1752,12 +1930,14 @@ function renderAdminUsers() {
       <td><strong>${esc(u.username)}</strong><div style="font-size:10.5px;color:var(--muted);">${esc(u.fullName)}</div></td>
       <td><span class="pill ${u.role === 'ADMIN' ? 'pill-blue' : 'pill-amber'}">${esc(u.role)}</span></td>
       <td>${esc(u.passcode)}</td>
-      <td><button class="btn btn-outline btn-sm" onclick='fillUserForm(${JSON.stringify(u)})'>Edit</button></td>
+      <td><button class="btn btn-outline btn-sm" onclick="fillUserByName('${escAttr(u.username)}')">Edit</button></td>
     </tr>
   `).join('');
 }
 
-function fillUserForm(u) {
+function fillUserByName(username) {
+  const u = STATE.adminMasters.users.find(x => x.username === username);
+  if (!u) return;
   document.getElementById('mUName').value = u.username;
   document.getElementById('mUPass').value = u.passcode;
   document.getElementById('mUFull').value = u.fullName;
@@ -1795,13 +1975,13 @@ async function saveUser() {
 function renderAdminAreaDepts() {
   document.getElementById('admAreaTags').innerHTML = STATE.areas.map(a => `
     <span class="pill pill-blue" style="padding:5px 10px;display:inline-flex;align-items:center;gap:6px;">
-      ${esc(a)} <b style="cursor:pointer;" onclick="saveMasterItem('AREA','DELETE','${esc(a)}')">✕</b>
+      ${esc(a)} <b style="cursor:pointer;" onclick="saveMasterItem('AREA','DELETE','${escAttr(a)}')">✕</b>
     </span>
   `).join('');
 
   document.getElementById('admDeptTags').innerHTML = STATE.departments.map(d => `
     <span class="pill pill-amber" style="padding:5px 10px;display:inline-flex;align-items:center;gap:6px;">
-      ${esc(d)} <b style="cursor:pointer;" onclick="saveMasterItem('DEPT','DELETE','${esc(d)}')">✕</b>
+      ${esc(d)} <b style="cursor:pointer;" onclick="saveMasterItem('DEPT','DELETE','${escAttr(d)}')">✕</b>
     </span>
   `).join('');
 }
@@ -1874,24 +2054,6 @@ async function runArchive() {
 // UI UTILITIES
 // ============================================================================
 
-function openApiModal() {
-  document.getElementById('apiUrlInput').value = STATE.apiUrl || '';
-  document.getElementById('apiModal').classList.remove('hidden');
-}
-
-function closeApiModal() {
-  document.getElementById('apiModal').classList.add('hidden');
-}
-
-function saveApiUrl() {
-  const url = document.getElementById('apiUrlInput').value.trim();
-  if (!url.startsWith('https://script.google.com/')) {
-    return toast('Enter a valid Google Apps Script Web App URL.', true);
-  }
-  localStorage.setItem('fi_api_url', url);
-  location.reload();
-}
-
 function showLoader(msg) {
   document.getElementById('loaderText').textContent = msg || 'Loading...';
   document.getElementById('loader').classList.remove('hidden');
@@ -1917,6 +2079,13 @@ function esc(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function escAttr(str) {
+  return String(str === null || str === undefined ? '' : str)
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
+    .replace(/"/g, '&quot;');
 }
 </script>
 </body>
