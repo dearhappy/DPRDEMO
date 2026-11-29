@@ -569,6 +569,12 @@
                   </tr>
                 </thead>
                 <tbody id="certManpowerBody"></tbody>
+                <tfoot>
+                  <tr style="font-weight:800;background:#f1f5f9;">
+                    <td colspan="7" id="certManpowerTotals" style="text-align:left;padding:6px 8px;">TOTAL MANPOWER: 0 | Supervisors: 0 | Scaffolders: 0 | Helpers: 0</td>
+                    <td class="ot-box" style="background:#f1f5f9;"></td>
+                  </tr>
+                </tfoot>
               </table>
 
               <div class="cert-sigs">
@@ -1177,6 +1183,33 @@ function populateAdminReportSupervisors() {
   if (prev && list.includes(prev)) sel.value = prev;
 }
 
+function getManpowerBreakdown(list) {
+  let supervisor = 0, scaffolder = 0, helper = 0, other = 0;
+  (list || []).forEach(w => {
+    const d = (w.designation || '').toUpperCase();
+    if (d.includes('SUPERVISOR')) supervisor++;
+    else if (d.includes('SCAFFOLDER')) scaffolder++;
+    else if (d.includes('HELPER')) helper++;
+    else other++;
+  });
+  const total = (list || []).length;
+  const parts = [
+    `Supervisors: ${supervisor}`,
+    `Scaffolders: ${scaffolder}`,
+    `Helpers: ${helper}`
+  ];
+  if (other > 0) parts.push(`Others: ${other}`);
+  return {
+    supervisor,
+    scaffolder,
+    helper,
+    other,
+    total,
+    inlineText: parts.join(' | '),
+    summaryRowText: `TOTAL MANPOWER: ${total}   |   ${parts.join('   |   ')}`
+  };
+}
+
 function getFilteredReportData() {
   const supFilter = (STATE.session.role === 'ADMIN')
     ? (document.getElementById('repSupFilter').value || '')
@@ -1524,22 +1557,23 @@ async function deleteCheckOut(entryId) {
 }
 
 // ============================================================================
-// DAILY CERTIFICATION REPORT (HEADERS ON EVERY PAGE)
+// DAILY CERTIFICATION REPORT (HEADERS ON EVERY PAGE + MANPOWER TOTALS)
 // ============================================================================
 
 function renderCertificationPreview() {
   const date = document.getElementById('repDate').value || STATE.today;
   const { checkOuts, checkIns, supervisorLabel } = getFilteredReportData();
+  const mp = getManpowerBreakdown(checkIns);
 
   const totalVol = checkOuts.reduce((a, b) => a + (Number(b.volume) || 0), 0);
   document.getElementById('repSummaryBadge').textContent =
-    `${checkOuts.length} Jobs • ${checkIns.length} Workers • ${totalVol.toFixed(1)} m³`;
+    `${checkOuts.length} Jobs • ${mp.total} Workers • ${totalVol.toFixed(1)} m³`;
 
   document.getElementById('certCompany').textContent = (STATE.config.companyName || 'FIELD INCHARGE').toUpperCase();
   document.getElementById('certSite').textContent =
     `Site: ${STATE.config.siteName || '-'}${STATE.config.clientName ? '  |  Client: ' + STATE.config.clientName : ''}`;
   document.getElementById('certMeta').textContent =
-    `Date: ${date}  |  Supervisor: ${supervisorLabel}  |  Manpower: ${checkIns.length}`;
+    `Date: ${date}  |  Supervisor: ${supervisorLabel}  |  Manpower: ${mp.total} (${mp.inlineText})`;
 
   const tbody = document.getElementById('certTableBody');
   if (checkOuts.length === 0) {
@@ -1567,7 +1601,7 @@ function renderCertificationPreview() {
   }
   document.getElementById('certTotalVol').textContent = totalVol.toFixed(2);
 
-  document.getElementById('certManpowerCount').textContent = checkIns.length;
+  document.getElementById('certManpowerCount').textContent = mp.total;
   const mpBody = document.getElementById('certManpowerBody');
   if (checkIns.length === 0) {
     mpBody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:12px;">No manpower check-in recorded for ' + esc(date) + '.</td></tr>';
@@ -1585,6 +1619,7 @@ function renderCertificationPreview() {
       </tr>
     `).join('');
   }
+  document.getElementById('certManpowerTotals').textContent = mp.summaryRowText;
 }
 
 function drawStandardPageHeader(doc, titleRight, metaRight, subLine) {
@@ -1621,15 +1656,9 @@ function downloadCertPDF() {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
 
-  let scaffCount = 0, helpCount = 0, supCount = 0;
-  checkIns.forEach(w => {
-    const d = (w.designation || '').toUpperCase();
-    if (d.includes('SCAFFOLDER')) scaffCount++;
-    else if (d.includes('HELPER')) helpCount++;
-    else supCount++;
-  });
+  const mp = getManpowerBreakdown(checkIns);
   const totalVol = checkOuts.reduce((a, b) => a + (Number(b.volume) || 0), 0);
-  const summaryLine = `Jobs: ${checkOuts.length}   |   Total Volume: ${totalVol.toFixed(2)} m3   |   Manpower: ${checkIns.length} (${scaffCount} Scaff, ${helpCount} Helper, ${supCount} Sup/Other)`;
+  const summaryLine = `Jobs: ${checkOuts.length}   |   Total Volume: ${totalVol.toFixed(2)} m3   |   Total Manpower: ${mp.total} (${mp.inlineText})`;
   const metaRight = `Date: ${date}   |   Supervisor: ${supervisorLabel}`;
 
   let drawnPages = {};
@@ -1690,13 +1719,25 @@ function downloadCertPDF() {
   doc.setFontSize(9.5);
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(15, 23, 42);
-  doc.text(`2. MANPOWER DEPLOYMENT & MANUAL OVERTIME ENTRY (${checkIns.length} WORKERS)`, 10, mpStartY);
+  doc.text(`2. MANPOWER DEPLOYMENT & MANUAL OVERTIME ENTRY (${mp.total} WORKERS)`, 10, mpStartY);
 
   const mpRows = checkIns.length > 0
     ? checkIns.map((w, idx) => [
         idx + 1, w.empCode, w.name, w.designation, w.area, w.department, w.supervisor, ''
       ])
     : [['-', '-', 'No manpower check-in recorded for this date.', '-', '-', '-', '-', '']];
+
+  mpRows.push([
+    {
+      content: mp.summaryRowText,
+      colSpan: 7,
+      styles: { fontStyle: 'bold', halign: 'left', fillColor: [241, 245, 249], textColor: [15, 23, 42] }
+    },
+    {
+      content: '',
+      styles: { fillColor: [241, 245, 249] }
+    }
+  ]);
 
   doc.autoTable({
     startY: mpStartY + 2,
@@ -1782,6 +1823,7 @@ async function downloadCertJPG() {
 function shareWhatsApp() {
   const date = document.getElementById('repDate').value || STATE.today;
   const { checkOuts, checkIns, supervisorLabel } = getFilteredReportData();
+  const mp = getManpowerBreakdown(checkIns);
   const totalVol = checkOuts.reduce((a, b) => a + (Number(b.volume) || 0), 0);
 
   const lines = [
@@ -1789,7 +1831,7 @@ function shareWhatsApp() {
     `Site: ${STATE.config.siteName || '-'}`,
     `Date: ${date}`,
     `Supervisor: ${supervisorLabel}`,
-    `Checked-In Manpower: ${checkIns.length}`,
+    `Total Manpower: *${mp.total}* (${mp.inlineText})`,
     `Total Jobs: ${checkOuts.length} | Total Volume: *${totalVol.toFixed(2)} m³*`,
     `---`
   ];
@@ -1900,7 +1942,7 @@ function exportBillingExcel() {
       w.designation,
       w.checkInTime || '',
       w.checkOutTime || '',
-      '', // Intentionally empty column for manual Overtime entry
+      '',
       w.area,
       w.department,
       w.supervisor
@@ -1955,7 +1997,6 @@ function exportBillingExcel() {
   ws2['!pageSetup'] = { orientation: 'landscape', fitToWidth: 1, fitToHeight: 0 };
   XLSX.utils.book_append_sheet(wb, ws2, 'Measurement_Summary');
 
-  // Repeat Rows 1 to 4 as Print Titles on EVERY printed page of both sheets in Excel
   wb.Workbook = {
     Names: [
       { Name: '_xlnm.Print_Titles', Sheet: 0, Ref: "'Manpower_Attendance'!$1:$4" },
@@ -1977,25 +2018,14 @@ function exportBillingPDF() {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   const periodMeta = `Period: ${b.fromDate} to ${b.toDate}`;
 
-  // ==========================================================================
-  // SHEET 1 (STARTS PAGE 1): ALL MANPOWER CHECK-IN / CHECK-OUT & OVERTIME
-  // ==========================================================================
+  // SHEET 1: ALL MANPOWER CHECK-IN / CHECK-OUT & OVERTIME
   const s1Sub = `SHEET 1: ALL MANPOWER CHECK-IN / CHECK-OUT & OVERTIME   |   Total Man-Days: ${b.summary.totalManDays}`;
   const drawS1Header = () => drawStandardPageHeader(doc, 'BILLING REPORT — MANPOWER ATTENDANCE', periodMeta, s1Sub);
 
   const mpRows = b.checkIns.length > 0
     ? b.checkIns.map((w, idx) => [
-        idx + 1,
-        w.date,
-        w.empCode,
-        w.name,
-        w.designation,
-        w.checkInTime || '-',
-        w.checkOutTime || '-',
-        '', // Empty Overtime column for manual entry
-        w.area,
-        w.department,
-        w.supervisor
+        idx + 1, w.date, w.empCode, w.name, w.designation,
+        w.checkInTime || '-', w.checkOutTime || '-', '', w.area, w.department, w.supervisor
       ])
     : [['-', '-', '-', 'No manpower check-in records in this period.', '-', '-', '-', '', '-', '-', '-']];
 
@@ -2027,9 +2057,7 @@ function exportBillingPDF() {
     didDrawPage: drawS1Header
   });
 
-  // ==========================================================================
-  // SHEET 2 (NEW PAGE): MEASUREMENT SUMMARY
-  // ==========================================================================
+  // SHEET 2: MEASUREMENT SUMMARY
   doc.addPage();
   const s2Sub = `SHEET 2: MEASUREMENT SUMMARY   |   Total Jobs: ${b.summary.totalJobs}   |   Grand Total Volume: ${b.summary.totalVolume.toFixed(2)} m3`;
   const drawS2Header = () => drawStandardPageHeader(doc, 'BILLING REPORT — MEASUREMENT SUMMARY', periodMeta, s2Sub);
@@ -2064,7 +2092,6 @@ function exportBillingPDF() {
     }
   });
 
-  // Compact Category Breakdown Table at end of Sheet 2
   const jtRows = Object.entries(b.summary.byJobType).map(([k, v]) => ['Job Type', k, Number(v).toFixed(2) + ' m3']);
   const elRows = Object.entries(b.summary.byElevation).map(([k, v]) => ['Type / Elevation', k, Number(v).toFixed(2) + ' m3']);
   const sumTableRows = jtRows.concat(elRows);
@@ -2089,7 +2116,6 @@ function exportBillingPDF() {
     });
   }
 
-  // Signature Block
   let sigY = doc.lastAutoTable.finalY + 20;
   if (sigY > 188) {
     doc.addPage();
@@ -2105,7 +2131,6 @@ function exportBillingPDF() {
   doc.line(115, sigY, 182, sigY); doc.text('Checked By (Site Incharge)', 148.5, sigY + 5, { align: 'center' });
   doc.line(214, sigY, 281, sigY); doc.text('Approved By (Client Engineer)', 247.5, sigY + 5, { align: 'center' });
 
-  // Page Footer on EVERY Page
   const pageCount = doc.internal.getNumberOfPages();
   for (let p = 1; p <= pageCount; p++) {
     doc.setPage(p);
