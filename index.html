@@ -4,9 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Field Incharge — Site Manpower, DPR & Daily Certification System" />
+  <meta name="application-name" content="Field Incharge" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Field Incharge" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Field Incharge</title>
+
+  <!-- PWA Manifest & App Icons (Required for PWABuilder Android APK) -->
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -820,7 +830,7 @@
 /* ============================================================================
  * CONFIGURATION: Paste your deployed Google Apps Script Web App URL below.
  * ============================================================================ */
-const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwwGBvuSGdTttkXqJNjxUimtNOncU2PjE7DG2bMUqVp2WJrnE0kMlWWFNUomam4TWrh/exec';
+const DEFAULT_API_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
 
 const STATE = {
   apiUrl: '',
@@ -2395,6 +2405,15 @@ function escAttr(str) {
     .replace(/\\/g, '\\\\')
     .replace(/'/g, "\\'")
     .replace(/"/g, '&quot;');
+}
+
+// ============================================================================
+// PWA SERVICE WORKER REGISTRATION (REQUIRED FOR PWABUILDER APK)
+// ============================================================================
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
 }
 </script>
 </body>
