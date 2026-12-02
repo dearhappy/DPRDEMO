@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace 'in.fieldincharge.app'
+    namespace 'com.fieldincharge.app'
     compileSdk 34
 
     defaultConfig {
