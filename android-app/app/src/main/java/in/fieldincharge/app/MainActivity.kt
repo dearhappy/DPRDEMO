@@ -1,4 +1,4 @@
-package in.fieldincharge.app
+package com.fieldincharge.app
 import android.annotation.SuppressLint
 import android.content.ContentValues
 import android.content.Intent
