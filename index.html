@@ -3240,6 +3240,115 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
 }
+  // ============================================================================
+// ANDROID APK DOWNLOAD & WHATSAPP BRIDGE FIX (PDF, JPG, PNG, EXCEL)
+// ============================================================================
+(function() {
+  if (!window.AndroidBridge || typeof window.AndroidBridge.saveDataUrl !== 'function') return;
+  if (window.__fiApkDownloadFixInstalled) return;
+  window.__fiApkDownloadFixInstalled = true;
+  window.__fiNativeBridgeInstalled = true;
+
+  // Keep WhatsApp & tel links opening natively in APK
+  const origOpen = window.open;
+  window.open = function(url, target, features) {
+    if (url && typeof url === 'string' &&
+        (url.indexOf('wa.me') !== -1 || url.indexOf('whatsapp.com') !== -1 || url.indexOf('tel:') === 0)) {
+      window.AndroidBridge.openExternal(url);
+      return null;
+    }
+    return origOpen ? origOpen.apply(window, arguments) : null;
+  };
+
+  // Capture Blobs created by jsPDF & SheetJS before WebView drops them
+  const blobStore = new Map();
+  const origCreateObjUrl = URL.createObjectURL.bind(URL);
+  const origRevokeObjUrl = URL.revokeObjectURL.bind(URL);
+
+  URL.createObjectURL = function(obj) {
+    const url = origCreateObjUrl(obj);
+    if (obj instanceof Blob) blobStore.set(url, obj);
+    return url;
+  };
+
+  URL.revokeObjectURL = function(url) {
+    setTimeout(() => {
+      blobStore.delete(url);
+      try { origRevokeObjUrl(url); } catch (e) {}
+    }, 10000);
+  };
+
+  function inferMime(fileName) {
+    const lower = String(fileName || '').toLowerCase();
+    if (lower.endsWith('.pdf')) return 'application/pdf';
+    if (lower.endsWith('.xlsx')) return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+    if (lower.endsWith('.png')) return 'image/png';
+    return 'application/octet-stream';
+  }
+
+  function sendDataUrlToAndroid(dataUrl, fileName) {
+    const commaIdx = String(dataUrl || '').indexOf(',');
+    if (commaIdx === -1) return;
+    const header = dataUrl.slice(0, commaIdx);
+    const b64 = dataUrl.slice(commaIdx + 1);
+    const mime = inferMime(fileName);
+    const fixedUrl = (header.indexOf('octet-stream') !== -1 || header === 'data:;base64')
+      ? ('data:' + mime + ';base64,' + b64)
+      : dataUrl;
+    window.AndroidBridge.saveDataUrl(fixedUrl, fileName);
+  }
+
+  function saveBlobToAndroid(blob, fileName) {
+    const reader = new FileReader();
+    reader.onloadend = function() {
+      if (reader.result) sendDataUrlToAndroid(String(reader.result), fileName);
+    };
+    reader.readAsDataURL(blob);
+  }
+
+  function interceptAnchor(anchor) {
+    if (!anchor) return false;
+    const href = anchor.getAttribute('href') || anchor.href || '';
+    const fileName = anchor.getAttribute('download') || anchor.download || 'Field_Incharge_Report.pdf';
+
+    if (href.indexOf('data:') === 0) {
+      sendDataUrlToAndroid(href, fileName);
+      return true;
+    }
+    if (href.indexOf('blob:') === 0) {
+      const blob = blobStore.get(href);
+      if (blob) {
+        saveBlobToAndroid(blob, fileName);
+        return true;
+      }
+      fetch(href)
+        .then(r => r.blob())
+        .then(b => saveBlobToAndroid(b, fileName))
+        .catch(() => toast('Could not read file for download.', true));
+      return true;
+    }
+    return false;
+  }
+
+  // Catch direct link.click() (JPG, PNG, SheetJS Excel)
+  const origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    try {
+      if (interceptAnchor(this)) return;
+    } catch (e) {}
+    return origClick.apply(this, arguments);
+  };
+
+  // Catch dispatchEvent(new MouseEvent('click')) used by jsPDF doc.save()
+  const origDispatch = HTMLAnchorElement.prototype.dispatchEvent;
+  HTMLAnchorElement.prototype.dispatchEvent = function(ev) {
+    try {
+      if (ev && ev.type === 'click' && interceptAnchor(this)) return true;
+    } catch (e) {}
+    return origDispatch.apply(this, arguments);
+  };
+})();
 </script>
 </body>
 </html>
