@@ -35,9 +35,9 @@ class MainActivity : AppCompatActivity() {
     private var initialLoaded = false
 
     companion object {
-        private const val APP_URL = "https://dearhappy.github.io/DPRDEMO/"
+        private const val APP_URL = "https://dprdemo.vercel.app/"
         private val ALLOWED_HOSTS = setOf(
-            "https://dearhappy.github.io/DPRDEMO/",
+            "https://dprdemo.vercel.app/",
             "script.google.com",
             "script.googleusercontent.com"
         )
