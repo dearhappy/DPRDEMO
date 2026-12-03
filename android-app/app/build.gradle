@@ -8,7 +8,7 @@ android {
     compileSdk 35
 
     defaultConfig {
-        applicationId "com.fieldincharge.app"
+        applicationId "com.dearhappy.dprdemo"
         minSdk 24
         targetSdk 35
         versionCode 2
