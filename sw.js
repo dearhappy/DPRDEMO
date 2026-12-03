@@ -1,15 +1,15 @@
-const CACHE_NAME = 'field-incharge-v2.3';
+const CACHE_NAME = 'dpr-v3.0';
 const PRECACHE = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png'
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE)).catch(() => {})
   );
   self.skipWaiting();
 });
@@ -33,8 +33,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  const isNav = event.request.mode === 'navigate' || event.request.url.endsWith('.html');
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, isNav ? { cache: 'no-store' } : undefined)
       .then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();
