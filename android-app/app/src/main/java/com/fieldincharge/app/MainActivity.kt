@@ -40,14 +40,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var offlineView: View
     private var initialLoaded = false
 
-    companion object {
-        private const val APP_URL = "https://fieldincharge.vercel.app/"
-        private val ALLOWED_HOSTS = setOf(
-            "fieldincharge.vercel.app",
-            "script.google.com",
-            "script.googleusercontent.com"
-        )
-    }
+   companion object {
+     private const val APP_URL = "https://dprdemo.vercel.app/"
+     private val ALLOWED_HOSTS = setOf(
+         "dprdemo.vercel.app",
+         "script.google.com",
+         "script.googleusercontent.com"
+     )
+ }
 
     @SuppressLint("SetJavaScriptEnabled")
     @Suppress("DEPRECATION")
