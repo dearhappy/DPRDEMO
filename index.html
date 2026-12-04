@@ -399,7 +399,7 @@
       <button class="btn btn-primary" onclick="doLogin()">Sign In</button>
 
       <div style="margin-top:16px;text-align:center;font-size:11.5px;color:var(--muted);">
-        Powered by <strong>DPR</strong> &bull; <span id="loginSiteLabel">Enterprise Edition</span>
+        Powered by <strong>DPR v3.2</strong> &bull; <span id="loginSiteLabel">Enterprise Edition</span><div id="bootDiag" style="margin-top:6px;font-size:11px;color:#dc2626;font-weight:700;display:none;"></div>
       </div>
     </div>
   </div>
@@ -1071,12 +1071,30 @@
   </div>
 
 <script>
+window.__dprBootOk = false;
+window.addEventListener('error', function(ev) {
+  var d = document.getElementById('bootDiag');
+  if (d) {
+    d.style.display = 'block';
+    d.textContent = 'App Error: ' + (ev.message || 'Script error') + (ev.lineno ? ' (Line ' + ev.lineno + ')' : '');
+  }
+});
+window.addEventListener('unhandledrejection', function(ev) {
+  var d = document.getElementById('bootDiag');
+  if (d) {
+    d.style.display = 'block';
+    d.textContent = 'Async Error: ' + (ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason || 'Unknown'));
+  }
+});
+</script>
+<script>
+window.__dprBootOk = true;
 /* ============================================================================
  * CONFIGURATION: Paste your deployed Google Apps Script Web App URL below.
  * ============================================================================ */
 const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxTPAtKI-5w2sXsawkebRb4nz6YBGqiWWEk5NgCvzf6Y5X99hGMq8hrX34AUGSKvFByEg/exec';
 
-const CACHE_PREFIX = 'fi_cache_v30_';
+const CACHE_PREFIX = 'fi_cache_v32_';
 
 const DEFAULT_REPORT_SETTINGS = {
   featMultiDim: true,
@@ -1255,6 +1273,7 @@ const STATE = {
   selectedEmpCodes: new Set(),
   myCheckIns: [],
   myCheckOuts: [],
+  remarks: '',
   adminDashData: null,
   adminMasters: { workers: [], users: [] },
   billingData: null,
@@ -2803,8 +2822,7 @@ function shareWhatsApp() {
     const suffix = extras.length > 0 ? ` (${extras.join(' | ')})` : '';
     lines.push(`${idx + 1}. [${r.area}] ${r.jobType} - ${r.workLocation}${suffix}`);
   });
-  window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('
-')), '_blank');
+  window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
 }
 
 // ============================================================================
@@ -3748,13 +3766,13 @@ function escAttr(str) {
 if ('caches' in window) {
   caches.keys().then(keys => {
     keys.forEach(k => {
-      if (k !== 'dpr-v3.0') caches.delete(k).catch(() => {});
+      if (k !== 'dpr-v3.2') caches.delete(k).catch(() => {});
     });
   }).catch(() => {});
 }
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=dpr3').then(reg => {
+    navigator.serviceWorker.register('./sw.js?v=dpr32').then(reg => {
       if (reg && reg.update) reg.update().catch(() => {});
     }).catch(() => {});
   });
