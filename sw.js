@@ -1,7 +1,5 @@
-const CACHE_NAME = 'dpr-v3.0';
-const PRECACHE = [
-  './',
-  './index.html',
+const CACHE_NAME = 'dpr-v3.2';
+const STATIC_ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -9,20 +7,23 @@ const PRECACHE = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE)).catch(() => {})
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(STATIC_ASSETS))
+      .catch(() => {})
   );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+    caches.keys()
+      .then((keys) =>
+        Promise.all(
+          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        )
       )
-    )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
@@ -33,9 +34,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const isNav = event.request.mode === 'navigate' || event.request.url.endsWith('.html');
+  if (event.request.mode === 'navigate') {
+    event.respondWith(fetch(event.request));
+    return;
+  }
+
   event.respondWith(
-    fetch(event.request, isNav ? { cache: 'no-store' } : undefined)
+    fetch(event.request)
       .then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();
