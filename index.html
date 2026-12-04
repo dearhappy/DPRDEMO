@@ -20,6 +20,7 @@
 
   <!-- Preconnect & Deferred Libraries for Fast Initial Paint -->
   <link rel="preconnect" href="https://script.google.com" />
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -399,7 +400,7 @@
       <button class="btn btn-primary" onclick="doLogin()">Sign In</button>
 
       <div style="margin-top:16px;text-align:center;font-size:11.5px;color:var(--muted);">
-        Powered by <strong>DPR v3.2</strong> &bull; <span id="loginSiteLabel">Enterprise Edition</span><div id="bootDiag" style="margin-top:6px;font-size:11px;color:#dc2626;font-weight:700;display:none;"></div>
+        Powered by <strong>DPR v3.3</strong> &bull; <span id="loginSiteLabel">Enterprise Edition</span><div id="bootDiag" style="margin-top:6px;font-size:11px;color:#dc2626;font-weight:700;display:none;"></div>
       </div>
     </div>
   </div>
@@ -1094,7 +1095,7 @@ window.__dprBootOk = true;
  * ============================================================================ */
 const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxTPAtKI-5w2sXsawkebRb4nz6YBGqiWWEk5NgCvzf6Y5X99hGMq8hrX34AUGSKvFByEg/exec';
 
-const CACHE_PREFIX = 'fi_cache_v32_';
+const CACHE_PREFIX = 'fi_cache_v33_';
 
 const DEFAULT_REPORT_SETTINGS = {
   featMultiDim: true,
@@ -1115,7 +1116,8 @@ const DEFAULT_REPORT_SETTINGS = {
   colStartTime: true,
   colEndTime: true,
   colDuration: true,
-  colManpower: true,
+  colScaffolders: true,
+  colHelpers: true,
   colManHours: true,
   colDimType: true,
   colL: true,
@@ -1151,7 +1153,8 @@ const COLUMN_TOGGLE_DEFS = [
   { key: 'colStartTime', label: 'Start Time (24h)' },
   { key: 'colEndTime', label: 'End Time (24h)' },
   { key: 'colDuration', label: 'Duration (Hrs)' },
-  { key: 'colManpower', label: 'Manpower (S+H)' },
+  { key: 'colScaffolders', label: 'Scaffolders' },
+  { key: 'colHelpers', label: 'Helpers' },
   { key: 'colManHours', label: 'Total Man-Hours' },
   { key: 'colDimType', label: 'Dimension Type' },
   { key: 'colL', label: 'Length / Dia (D1)' },
@@ -1181,6 +1184,10 @@ function getReportSettings() {
   const out = {};
   for (const k in DEFAULT_REPORT_SETTINGS) {
     out[k] = (typeof src[k] === 'boolean') ? src[k] : DEFAULT_REPORT_SETTINGS[k];
+  }
+  if (typeof src.colManpower === 'boolean') {
+    if (typeof src.colScaffolders !== 'boolean') out.colScaffolders = src.colManpower;
+    if (typeof src.colHelpers !== 'boolean') out.colHelpers = src.colManpower;
   }
   return out;
 }
@@ -1257,8 +1264,9 @@ function applyFeatureTogglesToUI() {
     bar.classList.toggle('hidden', !anyVisible);
   }
 }
-const FRESH_MS = 45000;
+const FRESH_MS = 120000;
 const MEM_CACHE = {};
+const INFLIGHT_READS = {};
 let bgSyncCount = 0;
 
 const STATE = {
@@ -1360,33 +1368,49 @@ window.addEventListener('DOMContentLoaded', () => {
 async function apiCall(payload, loaderMsg, opts) {
   const silent = opts && opts.silent;
   if (!STATE.apiUrl) throw new Error('App server URL is not configured.');
+
+  // Deduplicate identical concurrent read calls so Apps Script never queues duplicates
+  const isRead = payload && ['bootstrap', 'getSupervisorData', 'getAdminDashboard', 'getMasters'].indexOf(payload.action) !== -1;
+  const dedupeKey = (isRead && !payload.forceRefresh)
+    ? `${payload.action}|${payload.username || ''}|${payload.date || ''}`
+    : '';
+  if (dedupeKey && INFLIGHT_READS[dedupeKey]) {
+    return INFLIGHT_READS[dedupeKey];
+  }
+
   if (silent) setBgSync(true);
   else showLoader(loaderMsg || 'Syncing...');
 
-  try {
-    const res = await fetch(STATE.apiUrl, {
-      method: 'POST',
-      redirect: 'follow',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    });
-    const text = await res.text();
-    let data;
-    try { data = JSON.parse(text); }
-    catch (e) { throw new Error('Connection failed. Ensure Web App access is set to "Anyone".'); }
+  const reqPromise = (async () => {
+    try {
+      const res = await fetch(STATE.apiUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); }
+      catch (e) { throw new Error('Connection failed. Ensure Web App access is set to "Anyone".'); }
 
-    if (data && data.expired) {
-      showLockScreen(data);
+      if (data && data.expired) {
+        showLockScreen(data);
+        return data;
+      }
       return data;
+    } catch (err) {
+      if (!silent) toast(err.message || 'Network error. Please retry.', true);
+      throw err;
+    } finally {
+      if (dedupeKey) delete INFLIGHT_READS[dedupeKey];
+      if (silent) setBgSync(false);
+      else hideLoader();
     }
-    return data;
-  } catch (err) {
-    if (!silent) toast(err.message || 'Network error. Please retry.', true);
-    throw err;
-  } finally {
-    if (silent) setBgSync(false);
-    else hideLoader();
-  }
+  })();
+
+  if (dedupeKey) INFLIGHT_READS[dedupeKey] = reqPromise;
+  return reqPromise;
 }
 
 async function fastStartup() {
@@ -1596,6 +1620,16 @@ function enterApp(initialData, deferInitialFetch) {
   applyFeatureTogglesToUI();
 
   if (STATE.session.role === 'ADMIN') {
+    setTimeout(() => {
+      if (STATE.session && STATE.session.role === 'ADMIN') {
+        const cm = cacheGet('masters');
+        if (!cm || !cacheIsFresh(cm, 180000)) {
+          apiCall({ action: 'getMasters', username: STATE.session.username, passcode: STATE.session.passcode }, '', { silent: true })
+            .then(md => { if (md && md.ok) cacheSet('masters', md); })
+            .catch(() => {});
+        }
+      }
+    }, 1200);
     if (initialData && initialData.ok) {
       cacheSet(`adm_dash_${STATE.today}`, initialData);
       switchView('view-admin-dash', false, true);
@@ -2383,7 +2417,8 @@ function getActiveReportColumns() {
     { key: 'colStartTime',    label: 'Start',              pdfLabel: 'Start',          align: 'center', val: r => formatTime24(r.startTime) },
     { key: 'colEndTime',      label: 'End',                pdfLabel: 'End',            align: 'center', val: r => formatTime24(r.endTime) },
     { key: 'colDuration',     label: 'Hrs',                pdfLabel: 'Hrs',            align: 'center', val: r => calcRowMetrics(r).dur.toFixed(2), reqFeat: 'featAutoDuration' },
-    { key: 'colManpower',     label: 'Manp (S+H)',         pdfLabel: 'Manp',           align: 'center', val: r => { const m = calcRowMetrics(r); return `${m.mp} (${m.sc}S+${m.hp}H)`; } },
+    { key: 'colScaffolders',  label: 'Scaffolders',        pdfLabel: 'Scaff',          align: 'center', val: r => String(calcRowMetrics(r).sc) },
+    { key: 'colHelpers',      label: 'Helpers',            pdfLabel: 'Help',           align: 'center', val: r => String(calcRowMetrics(r).hp) },
     { key: 'colManHours',     label: 'Man-Hrs',            pdfLabel: 'Man-Hrs',        align: 'center', val: r => calcRowMetrics(r).mh.toFixed(2), reqFeat: 'featProductivity' },
     { key: 'colDimType',      label: 'Shape',              pdfLabel: 'Shape',          align: 'center', val: r => (Number(r.volume) > 0 ? ((DIM_SHAPE_META[r.dimType] || DIM_SHAPE_META.BOX).short) : '-'), reqFeat: 'featMultiDim' },
     { key: 'colL',            label: 'L / Dia',            pdfLabel: 'L/Dia',          align: 'center', val: (r, p) => formatDimCell(r, 'l', p) },
@@ -3337,19 +3372,19 @@ function exportBillingPDF() {
     ? b.checkOuts.map(r => [
         r.slNo, r.date, r.area, r.department, r.jobType, r.tagNo || '-', r.workLocation,
         `${r.scaffType}\n(${r.elevation})`, `${formatTime24(r.startTime)}-${formatTime24(r.endTime)}\n(${r.durationHrs}h)`,
-        `${r.scaffolders}S/${r.helpers}H`,
+        r.scaffolders, r.helpers,
         r.volume > 0 ? `${r.l}x${r.w}x${r.h}x${r.nos}` : '-',
         Number(r.volume).toFixed(2), r.clientEngName, r.supervisor
       ])
-    : [['-', '-', 'No measurement records in this period.', '', '', '', '', '', '', '', '', '0.00', '', '']];
+    : [['-', '-', 'No measurement records in this period.', '', '', '', '', '', '', '', '', '', '0.00', '', '']];
 
-  coRows.push(['', '', '', '', '', '', '', '', '', '', 'TOTAL (m3)', b.summary.totalVolume.toFixed(2), '', '']);
+  coRows.push(['', '', '', '', '', '', '', '', '', '', '', 'TOTAL (m3)', b.summary.totalVolume.toFixed(2), '', '']);
 
   doc.autoTable({
     startY: 27,
     margin: { top: 27, left: 8, right: 8, bottom: 14 },
     showHead: 'everyPage',
-    head: [['SL', 'Date', 'Area / Zone', 'Dept', 'Job', 'Tag', 'Work Location', 'Type / Elev', 'Timing', 'S/H', 'L x W x H x Nos', 'Vol', 'Client Eng', 'Supervisor']],
+    head: [['SL', 'Date', 'Area / Zone', 'Dept', 'Job', 'Tag', 'Work Location', 'Type / Elev', 'Timing', 'Scaff', 'Help', 'L x W x H x Nos', 'Vol', 'Client Eng', 'Supervisor']],
     body: coRows,
     theme: 'grid',
     styles: { fontSize: 7.2, cellPadding: 1.7, lineColor: [148, 163, 184], lineWidth: 0.2, valign: 'middle' },
@@ -3683,7 +3718,10 @@ async function saveReportSettings() {
     }, 'Saving report controls...');
     if (!data || !data.ok) return toast(data ? data.message : 'Save failed.', true);
     STATE.config = data.config;
-    cacheClearAll();
+    const cm = cacheGet('masters');
+    if (cm && cm.data) { cm.data.config = data.config; cacheSet('masters', cm.data); }
+    const cb = cacheGet('bootstrap');
+    if (cb && cb.data) { cb.data.config = data.config; cacheSet('bootstrap', cb.data); }
     renderConfigPanel();
     applyFeatureTogglesToUI();
     renderCertificationPreview();
